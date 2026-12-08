@@ -1,0 +1,2 @@
+# Arquitectura
+Monolito modular/hexagonal como enfoque a evaluar. Reglas de identidad, autorización, estados, pagos, idempotencia y auditoría deterministas; no LLM runtime. Operación atómica usa transacción real; APIs REST separadas no son transacción. Puertos/adaptadores simulados, Outbox reentregable, consumidor idempotente y sin promesa exactly-once. Stack del prompt requiere validación oficial en MISSION_01. No diseñar SQL/esquema en MISSION_00. A/B permanecen separados.

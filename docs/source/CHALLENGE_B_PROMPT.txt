@@ -1,0 +1,1221 @@
+# SYSMAN — Desafío B: Portal municipal de trámites y pagos
+
+## 1. Contexto y objetivo
+
+Estamos desarrollando el segundo desafío de una prueba técnica para el cargo de Líder Técnico de IA en Sysman S.A.S.
+
+El objetivo es construir un prototipo funcional de un portal municipal que permita a un ciudadano radicar una solicitud de permiso relacionada con la modificación de un predio existente y a un funcionario municipal revisar y resolver dicha solicitud.
+
+Utilizaremos Mosquera, Cundinamarca, como municipio de referencia, exclusivamente con datos ficticios.
+
+Este proyecto debe demostrar:
+
+- Capacidad de análisis funcional.
+- Liderazgo técnico.
+- Desarrollo asistido por IA.
+- Arquitectura mantenible.
+- Integraciones empresariales.
+- Seguridad y autorización.
+- Idempotencia y consistencia transaccional.
+- Calidad mediante pruebas automatizadas.
+- Control de costos de IA.
+- Capacidad de entregar un producto verificable en UAT.
+
+No construir un ERP completo ni un sistema urbanístico de producción.
+
+## 2. Metodología obligatoria
+
+Aplicar Specification Driven Development, BDD y TDD cuando corresponda.
+
+Orden obligatorio:
+
+1. Formalizar requisitos.
+2. Identificar supuestos y restricciones.
+3. Definir reglas de negocio.
+4. Diseñar escenarios de aceptación.
+5. Diseñar arquitectura y contratos.
+6. Implementar.
+7. Verificar.
+8. Documentar evidencias.
+
+No comenzar generando interfaces, tablas o endpoints sin establecer previamente su propósito funcional.
+
+Crear un archivo AGENTS.md que establezca las instrucciones permanentes del repositorio.
+
+Organizar el trabajo mediante misiones independientes, con objetivos, entregables, restricciones, criterios de aceptación y evidencias.
+
+No modificar ni reutilizar de manera destructiva el repositorio del desafío A.
+
+## 3. Requisitos originales del desafío
+
+### Alcance inicial
+
+Definir qué necesita el ciudadano para completar cada recorrido, qué debe ver el funcionario y qué información debe intercambiarse con la alcaldía.
+
+### Arquitectura e integraciones
+
+Explicar cómo organizar el portal, el backend, los anexos y el registro de actuaciones.
+
+Describir cómo integrar el trámite con el expediente de la entidad y cómo registrar y conciliar la confirmación del pago.
+
+### Papel de la IA
+
+Identificar dónde acelera la construcción y qué validaciones se conservan como reglas verificables del sistema.
+
+Explicar quién aprueba los cambios que afectan los requisitos del trámite.
+
+### Aplicación funcional
+
+El ciudadano debe poder:
+
+- Identificarse.
+- Seleccionar o indicar un predio.
+- Diligenciar un formulario.
+- Adjuntar al menos un soporte.
+- Enviar la solicitud.
+- Obtener un número de radicado.
+- Consultar el estado.
+
+El funcionario debe poder consultar la solicitud, cambiarla a En revisión y posteriormente aprobarla, actualizando la fecha de revisión.
+
+La evaluación incluye explícitamente acceso restringido y confirmación duplicada de pagos.
+
+## 4. Levantamiento funcional realizado
+
+Durante el análisis se observaron capturas del producto existente Simona by Sysman.
+
+Se identificaron las siguientes convenciones:
+
+- Registro de personas naturales y jurídicas.
+- Tipo y número de documento.
+- Nombres y apellidos.
+- Correo y confirmación del correo.
+- Dirección y teléfono celular.
+- Búsqueda de predios por NIT o CC.
+- Búsqueda por ficha catastral.
+- Búsqueda por matrícula inmobiliaria.
+- Validación de ficha catastral de 25 dígitos en el formulario observado.
+- Resultados de búsqueda con código, dirección, identificación, nombre y matrícula.
+- Generación de documentos de cobro.
+- Opción de pago en línea.
+
+Documentar estos hallazgos en FUNCTIONAL_DISCOVERY.md.
+
+Distinguir claramente entre:
+
+- Requisitos explícitos del desafío.
+- Comportamientos observados en Simona.
+- Supuestos adoptados para el prototipo.
+- Decisiones de arquitectura.
+- Funcionalidades futuras.
+
+No afirmar que conocemos las APIs, bases de datos o arquitectura interna de Sysman.
+
+No utilizar información personal, referencias catastrales, documentos ni datos financieros reales observados en las capturas.
+
+## 5. Alcance funcional
+
+Existirá un único municipio y un único tipo de trámite:
+
+Solicitud de permiso de modificación de predio.
+
+El trámite simula la solicitud de autorización para intervenir un inmueble existente, incluyendo modificaciones de distribución interna, paredes, fachadas y otros elementos.
+
+No representa una licencia urbanística con validez jurídica.
+
+### 5.1 Roles
+
+Implementar dos roles funcionales:
+
+- CITIZEN.
+- OFFICER.
+
+El ciudadano puede registrarse mediante autoservicio.
+
+Los funcionarios se crean mediante un procedimiento administrativo o script de aprovisionamiento autorizado.
+
+Un ciudadano nunca puede asignarse el rol OFFICER.
+
+La autorización debe comprobarse en el backend y en la capa de persistencia cuando corresponda.
+
+Las integraciones automatizadas utilizan identidades técnicas independientes de los roles humanos.
+
+### 5.2 Registro de ciudadanos
+
+Contemplar personas naturales y jurídicas.
+
+Persona natural:
+
+- Tipo de documento.
+- Número de documento.
+- Nombres.
+- Apellidos.
+- Correo electrónico.
+- Confirmación del correo.
+- Dirección.
+- Teléfono celular.
+- Credenciales de autenticación.
+
+Persona jurídica:
+
+- NIT.
+- Razón social.
+- Correo electrónico.
+- Confirmación del correo.
+- Dirección.
+- Teléfono.
+- Identificación del representante autorizado.
+- Credenciales asociadas al usuario representante.
+
+No exigir género, dado que no interviene en las reglas del trámite.
+
+Separar conceptualmente identidad autenticada, persona y rol.
+
+Documentar las decisiones sobre unicidad de identificación, vinculación de representantes y validación de cuentas.
+
+La representación jurídica es simulada y no equivale a una verificación oficial.
+
+### 5.3 Funcionarios
+
+Contemplar:
+
+- Identificación.
+- Nombres y apellidos.
+- Correo electrónico.
+- Cargo.
+- Dependencia municipal.
+- Rol autorizado.
+
+Los funcionarios deben pertenecer al ámbito municipal del prototipo.
+
+### 5.4 Catálogo de predios
+
+Crear un catálogo ficticio de predios.
+
+Permitir búsqueda por:
+
+- Documento del ciudadano autenticado, CC o NIT.
+- Ficha catastral.
+- Matrícula inmobiliaria.
+
+La búsqueda por documento debe limitarse a las personas vinculadas y autorizadas para la cuenta autenticada.
+
+La ficha catastral tendrá exactamente 25 dígitos para esta simulación, según el comportamiento observado en Simona.
+
+Almacenar los identificadores como cadenas de texto, preservando ceros iniciales.
+
+Contemplar:
+
+- Identificador interno.
+- Ficha catastral.
+- Matrícula inmobiliaria.
+- Dirección.
+- Área existente.
+- Uso actual.
+- Relación con personas naturales o jurídicas.
+
+Modelar la relación persona-predio como muchos a muchos.
+
+Permitir que una persona tenga varios predios y que un predio tenga varios propietarios.
+
+No exponer información personal de propietarios ajenos al usuario.
+
+Encontrar un predio no demuestra automáticamente que el solicitante esté autorizado para modificarlo.
+
+Si no se encuentra el predio, permitir identificarlo manualmente mediante dirección y al menos un identificador predial.
+
+Marcar los predios introducidos manualmente como pendientes de verificación.
+
+La identificación manual no debe modificar el catálogo oficial simulado.
+
+## 6. Frontoffice ciudadano
+
+Construir una interfaz institucional moderna, responsive, accesible y en español.
+
+No copiar marcas, escudos oficiales ni elementos que hagan pasar el prototipo por un servicio real de la alcaldía.
+
+Mostrar claramente que se trata de una demostración con datos ficticios.
+
+### 6.1 Formulario de radicación
+
+Implementar un wizard de cuatro pasos.
+
+Paso 1: Identificación del predio.
+
+- Búsqueda y selección del predio.
+- Identificación manual como alternativa.
+- Relación del solicitante con el predio: propietario, copropietario, representante autorizado u otra.
+
+Paso 2: Descripción de la modificación.
+
+- Tipo de inmueble.
+- Uso actual.
+- Tipo de modificación.
+- Descripción de la intervención.
+- Área existente.
+- Área aproximada a intervenir.
+- Indicación de afectación de elementos estructurales.
+- Indicación de modificación del área construida.
+- Justificación.
+
+Tipos de modificación propuestos:
+
+- Remodelación.
+- Modificación de distribución interna.
+- Modificación de fachada.
+- Intervención estructural.
+- Ampliación.
+- Otra.
+
+Estos tipos son categorías funcionales de simulación, no una clasificación jurídica oficial.
+
+Aplicar validaciones coherentes con cada tipo de intervención.
+
+Paso 3: Documentos de soporte.
+
+Permitir fotografías, planos y documentos.
+
+- JPG, PNG y PDF.
+- Mínimo un archivo.
+- Máximo cinco archivos.
+- Máximo 5 MB por archivo.
+- Vista previa de imágenes cuando sea posible.
+- Consulta de documentos autorizados.
+- Eliminación de anexos mientras la solicitud sea un borrador.
+
+Validar tamaño, tipo real del archivo y permisos en el backend.
+
+No confiar únicamente en la extensión o en el MIME declarado por el navegador.
+
+Paso 4: Confirmación y radicación.
+
+Mostrar resumen del predio, solicitante, modificación y anexos.
+
+Solicitar confirmación de veracidad.
+
+Permitir guardar borradores.
+
+Generar un número de radicado al enviar correctamente la solicitud.
+
+### 6.2 Número de radicado
+
+Formato propuesto:
+
+MOS-2026-000001
+
+Componentes:
+
+- Código del municipio.
+- Año de radicación.
+- Consecutivo.
+
+El año debe calcularse utilizando la fecha correspondiente a la zona horaria America/Bogota.
+
+Generar el consecutivo mediante un mecanismo seguro ante concurrencia.
+
+No utilizar MAX(id) + 1.
+
+Garantizar unicidad mediante restricciones de base de datos.
+
+El número de radicado es inmutable.
+
+No exigir consecutivos sin saltos salvo que se documente una necesidad real.
+
+### 6.3 Seguimiento
+
+El ciudadano debe poder:
+
+- Consultar sus solicitudes.
+- Continuar borradores.
+- Consultar número de radicado.
+- Consultar estado administrativo.
+- Consultar estado financiero.
+- Consultar actuaciones visibles para el ciudadano.
+- Consultar notificaciones.
+- Descargar documentos y constancias autorizadas.
+
+No permitir acceso a solicitudes de terceros.
+
+## 7. Backoffice municipal
+
+Implementar una bandeja de trabajo para funcionarios.
+
+Contemplar:
+
+- Indicadores por estado.
+- Listado paginado.
+- Filtros por estado.
+- Búsqueda por radicado, documento y predio.
+- Identificación del solicitante.
+- Información del predio.
+- Descripción de la modificación.
+- Visualización de anexos.
+- Estado del pago.
+- Referencia del expediente municipal.
+- Historial de actuaciones.
+- Acciones autorizadas según estado.
+
+El funcionario debe poder iniciar la revisión, aprobar o rechazar.
+
+Abrir una solicitud no cambia automáticamente su estado.
+
+Las validaciones realizadas por el funcionario son simuladas y no sustituyen una evaluación urbanística profesional.
+
+## 8. Máquina de estados administrativa
+
+Implementar una máquina de estados explícita, pequeña y verificable.
+
+Estados internos:
+
+- DRAFT.
+- SUBMITTED.
+- UNDER_REVIEW.
+- APPROVED.
+- REJECTED.
+
+Etiquetas visibles:
+
+- Borrador.
+- Radicada.
+- En revisión.
+- Aprobada.
+- Rechazada.
+
+Transiciones:
+
+DRAFT → SUBMITTED:
+
+- Actor: ciudadano propietario de la solicitud.
+- Formulario válido.
+- Predio identificado.
+- Mínimo un anexo válido y persistido.
+- Confirmación de veracidad.
+- Generación del número de radicado.
+- Generación de obligación de pago.
+- Registro de actuación.
+- Creación del evento de integración con expediente municipal.
+
+SUBMITTED → UNDER_REVIEW:
+
+- Actor: funcionario autorizado.
+- Pago confirmado y validado contra la obligación.
+- Sin discrepancias financieras bloqueantes.
+- Registro de funcionario y fecha de inicio de revisión.
+
+UNDER_REVIEW → APPROVED:
+
+- Actor: funcionario autorizado.
+- Revisión realizada.
+- Registro de fecha de revisión definitiva y resolución.
+- Observaciones opcionales.
+- Registro de actuación.
+- Notificación al ciudadano.
+
+UNDER_REVIEW → REJECTED:
+
+- Actor: funcionario autorizado.
+- Motivo obligatorio.
+- Registro de fecha de revisión definitiva y resolución.
+- Registro de actuación.
+- Notificación al ciudadano.
+
+Reglas:
+
+- No permitir modificaciones de la información radicada.
+- No permitir eliminación de solicitudes radicadas.
+- Aprobada y Rechazada son estados terminales.
+- No permitir saltos de estados.
+- No permitir que un ciudadano apruebe o rechace.
+- Evitar resoluciones concurrentes contradictorias.
+- Registrar cada transición de manera atómica con la actuación correspondiente.
+- No permitir modificar arbitrariamente el estado mediante un endpoint CRUD genérico.
+
+Utilizar casos de uso explícitos para radicar, iniciar revisión, aprobar y rechazar.
+
+## 9. Resolución y notificaciones
+
+Crear una bandeja de notificaciones interna.
+
+Notificar:
+
+- Radicación exitosa.
+- Inicio de revisión.
+- Aprobación.
+- Rechazo.
+- Confirmación de pago.
+
+En caso de aprobación, permitir consultar y descargar una constancia de aprobación.
+
+En caso de rechazo, mostrar el motivo y permitir iniciar una nueva solicitud independiente.
+
+Generar constancias PDF sencillas si el núcleo funcional y las pruebas prioritarias están completos.
+
+Las constancias deben indicar expresamente que son documentos de demostración sin validez jurídica.
+
+No implementar correo transaccional externo salvo autorización posterior.
+
+No implementar apelaciones, subsanaciones ni reapertura de expedientes.
+
+## 10. Modelo de dominio
+
+Formalizar como mínimo los siguientes conceptos:
+
+- User.
+- Person.
+- PersonPropertyRelationship.
+- Property.
+- PermitApplication.
+- Attachment.
+- AdministrativeAction.
+- PaymentObligation.
+- PaymentTransaction.
+- PaymentEvent.
+- ReconciliationRecord.
+- MunicipalCaseReference.
+- Notification.
+- OutboxEvent.
+- IdempotencyRecord, cuando sea necesario.
+
+Separar los agregados y responsabilidades administrativas de las financieras.
+
+El modelo es conceptual. La implementación física puede simplificarse si conserva las restricciones, trazabilidad y comportamiento requerido.
+
+Preservar una instantánea de los datos relevantes del solicitante y predio al radicar, evitando que cambios posteriores del catálogo alteren el expediente histórico.
+
+Documentar cardinalidades, restricciones, índices, claves únicas y reglas de integridad referencial.
+
+## 11. Pagos
+
+Utilizar una pasarela completamente simulada.
+
+No utilizar dinero real, datos bancarios ni credenciales financieras.
+
+Supuestos funcionales:
+
+- Concepto: tasa ficticia de estudio de solicitud.
+- Importe: 50.000 COP.
+- Obligación generada al radicar.
+- Pago posterior a la radicación.
+- Pago validado antes de iniciar revisión.
+- Rechazo administrativo no genera devolución automática.
+
+Documentar expresamente que estos supuestos no representan tarifas ni políticas reales de Mosquera.
+
+### 11.1 Documento de cobro
+
+Generar un documento o vista de cobro con:
+
+- Radicado.
+- Referencia única de pago.
+- Concepto.
+- Importe.
+- Moneda.
+- Estado financiero.
+
+Permitir iniciar el pago simulado desde el portal.
+
+### 11.2 Confirmación
+
+Simular una pasarela que envía un webhook autenticado.
+
+El evento debe contener:
+
+- Identificador único de evento.
+- Identificador de transacción externa.
+- Identificador de proveedor.
+- Referencia de obligación.
+- Importe.
+- Moneda.
+- Estado.
+- Fecha de confirmación.
+
+No confiar en el navegador como fuente autorizada de confirmación.
+
+Validar autenticidad del webhook, referencia, importe, moneda y estado.
+
+Utilizar representación monetaria exacta, no números de punto flotante.
+
+### 11.3 Idempotencia
+
+Garantizar que dos confirmaciones de la misma transacción no generen dos recaudos.
+
+Considerar:
+
+- Restricciones UNIQUE para eventos y transacciones externas.
+- Operaciones atómicas.
+- Bloqueo de filas o mecanismo equivalente.
+- Manejo de reintentos.
+- Manejo de concurrencia.
+- Registro auditable de recepciones duplicadas.
+
+No implementar idempotencia exclusivamente mediante una consulta previa seguida de un INSERT sin protección transaccional.
+
+Si se recibe la misma transacción con datos incompatibles, registrar discrepancia y no sobrescribir silenciosamente el pago original.
+
+Distinguir entre un webhook duplicado y dos transacciones externas diferentes para una misma obligación. El segundo escenario puede representar un pago adicional real y debe quedar registrado como excepción financiera, sin aplicar dos veces el recaudo a la obligación.
+
+### 11.4 Conciliación
+
+Separar la confirmación de la pasarela de la conciliación financiera.
+
+Contemplar estados o atributos financieros independientes para:
+
+- Pendiente de pago.
+- Pago confirmado y validado.
+- Pendiente de conciliación con Tesorería.
+- Conciliado.
+- Discrepancia.
+
+Implementar la validación básica entre obligación y pago.
+
+Simular el registro de recaudo en Tesorería.
+
+La conciliación bancaria completa se documentará como evolución productiva.
+
+Una caída de Tesorería no debe interpretarse como un pago inexistente.
+
+### 11.5 Recuperación y compensaciones
+
+Documentar:
+
+- Reintentos con backoff exponencial.
+- Timeouts.
+- Límites de reintentos.
+- Alertas.
+- Revisión humana de discrepancias.
+- PaymentReconciliationJob.
+- OutboxDispatcherJob.
+- IntegrationRetryJob.
+- PaymentRefundJob.
+- Operaciones compensatorias.
+- Posible aplicación del patrón Saga cuando esté justificado.
+
+No revertir automáticamente un pago por un fallo de conciliación.
+
+Las devoluciones requieren autorización financiera y operaciones compensatorias idempotentes.
+
+No eliminar ni alterar el historial financiero original.
+
+No implementar devoluciones reales ni un sistema contable completo.
+
+## 12. Integración con sistemas municipales
+
+Definir contratos mediante puertos y adaptadores.
+
+### PropertyRegistryPort
+
+Consulta el catálogo municipal de predios.
+
+Implementación inicial: catálogo ficticio.
+
+### MunicipalCasePort
+
+Crea o vincula un expediente municipal.
+
+Intercambia:
+
+- Radicado.
+- Fecha de radicación.
+- Identificación del solicitante.
+- Información del predio.
+- Descripción del trámite.
+- Metadatos y referencias autorizadas de anexos.
+- Actuaciones administrativas.
+- Estado y resolución.
+
+Devuelve una referencia externa de expediente.
+
+La integración debe ser idempotente por radicado.
+
+### PaymentGatewayPort
+
+Inicia pagos simulados y representa el contrato de una futura integración con una pasarela real.
+
+### TreasuryPort
+
+Registra recaudos y devuelve referencias o resultados de conciliación.
+
+### Transactional Outbox
+
+Persistir los eventos de integración dentro de la misma transacción de negocio que origina el evento.
+
+Implementar un mecanismo básico de despacho hacia adaptadores simulados.
+
+Contemplar estados de entrega, intentos, errores y posibilidad de reintento.
+
+Los consumidores deben soportar entregas repetidas.
+
+Documentar cómo evolucionaría hacia una solución de colas, procesamiento asíncrono y recuperación avanzada.
+
+No afirmar que se garantiza exactly-once delivery. Buscar efectos idempotentes sobre una estrategia de entrega susceptible de repetición.
+
+Los adaptadores simulados no necesitan ser aplicaciones independientes.
+
+## 13. Arquitectura tecnológica
+
+Stack seleccionado:
+
+Frontend:
+
+- React.
+- Vite.
+- TypeScript.
+- Tailwind CSS.
+- shadcn/ui.
+- React Hook Form.
+- Zod.
+
+Backend:
+
+- Hono.
+- Cloudflare Workers.
+- TypeScript.
+- API REST.
+- OpenAPI.
+
+Persistencia:
+
+- Supabase PostgreSQL.
+- Supabase Auth.
+- Supabase Storage.
+
+Pruebas:
+
+- Vitest.
+- Playwright.
+- Pruebas de integración contra PostgreSQL.
+- Escenarios BDD en Gherkin.
+
+Automatización:
+
+- GitHub Actions.
+- Codex.
+- Wrangler.
+- Supabase CLI cuando corresponda.
+
+Preferir un despliegue de frontend y API bajo el mismo origen mediante capacidades actuales de Cloudflare, si resulta compatible.
+
+Utilizar un monolito modular con principios de arquitectura hexagonal:
+
+- Domain.
+- Application.
+- Ports.
+- Infrastructure.
+- Presentation.
+
+Evitar sobreingeniería, microservicios innecesarios y dependencias excesivas.
+
+Compartir contratos y esquemas de validación cuando sea conveniente.
+
+Antes de instalar dependencias o desplegar:
+
+- Consultar documentación oficial actual.
+- Revisar changelog de Supabase y cambios relevantes.
+- Verificar compatibilidad del runtime de Cloudflare Workers.
+- Verificar límites, cuotas y costos.
+- Seleccionar versiones compatibles.
+- Registrar versiones y mantener lockfiles.
+
+No asumir compatibilidad con APIs exclusivas de Node.js sin verificar.
+
+Justificar la elección de PostgreSQL por integridad transaccional, concurrencia y continuidad estratégica con el desafío A.
+
+## 14. Estrategia transaccional
+
+Hono debe coordinar los casos de uso.
+
+PostgreSQL debe garantizar la integridad de las operaciones persistentes.
+
+Definir explícitamente cómo se ejecutarán transacciones ACID desde Cloudflare Workers.
+
+Evaluar funciones SQL/RPC acotadas o conexiones transaccionales compatibles con Workers.
+
+No asumir que varias llamadas independientes a la API REST de Supabase forman una única transacción.
+
+Mantener las funciones SQL limitadas a operaciones de persistencia, integridad y atomicidad justificadas.
+
+No trasladar indiscriminadamente toda la lógica de negocio a procedimientos almacenados.
+
+Documentar esta decisión mediante un ADR, manteniendo coherencia con la estrategia de desacoplamiento propuesta en el desafío A.
+
+## 15. Seguridad
+
+Aplicar seguridad desde el diseño.
+
+- Autenticación mediante Supabase Auth.
+- RBAC en el backend.
+- Row Level Security en las tablas expuestas.
+- Autorización por propietario y ámbito municipal.
+- Validación de tokens.
+- Control de acceso a anexos.
+- Bucket privado.
+- URLs firmadas de duración limitada.
+- Protección de secretos.
+- Validación de entrada y consultas parametrizadas.
+- Protección contra escalamiento de privilegios.
+- Prevención de IDOR/BOLA.
+- Límites de tamaño y cantidad de archivos.
+- Manejo seguro de excepciones.
+- Logs sin datos personales sensibles.
+
+No utilizar metadatos de usuario editables para determinar roles privilegiados.
+
+No confiar exclusivamente en las restricciones visuales del frontend.
+
+No exponer service_role keys ni secretos en el navegador.
+
+Restringir permisos de escritura directa sobre tablas para impedir que se evadan la máquina de estados y las reglas financieras.
+
+Si se utilizan funciones privilegiadas de PostgreSQL, justificar su necesidad, limitar permisos de ejecución, fijar search_path y comprobar autorización explícitamente.
+
+Proteger las operaciones de Storage contra accesos por rutas de terceros y modificaciones posteriores a la radicación.
+
+El proceso de simulación de pagos no debe permitir modificar arbitrariamente referencias, importes o estados de obligaciones ajenas.
+
+Documentar qué medidas adicionales serían necesarias en producción, incluyendo análisis antimalware de documentos, observabilidad y revisión de seguridad.
+
+## 16. BDD y criterios de aceptación
+
+Crear archivos Gherkin antes de implementar los recorridos.
+
+Cubrir como mínimo:
+
+### Identidad
+
+- Registro de persona natural.
+- Registro de persona jurídica.
+- Inicio de sesión.
+- Acceso denegado sin autenticación.
+- Ciudadano no puede obtener rol de funcionario.
+
+### Predios
+
+- Búsqueda por documento autorizado.
+- Búsqueda por ficha catastral.
+- Búsqueda por matrícula.
+- Ficha catastral inválida.
+- Múltiples resultados.
+- Predio no encontrado.
+- Identificación manual.
+
+### Radicación
+
+- Guardar borrador.
+- Continuar borrador.
+- Radicar solicitud válida.
+- Rechazar radicación sin anexos.
+- Rechazar archivos inválidos.
+- Rechazar información incompleta.
+- Generar un único radicado ante doble envío concurrente.
+- Impedir modificaciones posteriores a la radicación.
+
+### Seguridad
+
+- Ciudadano no puede consultar solicitudes ajenas.
+- Ciudadano no puede descargar anexos de terceros.
+- Ciudadano no puede acceder al backoffice.
+- Ciudadano no puede aprobar solicitudes.
+- Usuario no puede eludir las reglas mediante acceso directo a la API de persistencia.
+
+### Máquina de estados
+
+- Funcionario consulta solicitud.
+- Solicitud entra en revisión.
+- Aprobación registra fecha de revisión.
+- Rechazo exige motivo.
+- Transiciones inválidas son rechazadas.
+- Resoluciones concurrentes contradictorias no pueden completarse simultáneamente.
+
+### Pagos
+
+- Generación de obligación.
+- Confirmación válida.
+- Webhook con autenticación inválida.
+- Webhook duplicado.
+- Webhooks duplicados concurrentes.
+- Importe incorrecto.
+- Referencia desconocida.
+- Moneda incorrecta.
+- Transacciones diferentes para la misma obligación.
+- Intento de iniciar revisión sin pago validado.
+
+### Integraciones
+
+- Creación de expediente simulado.
+- Reintento de creación sin expediente duplicado.
+- Registro de actuaciones en el expediente.
+- Fallo temporal de integración.
+- Reintento de un evento Outbox.
+
+### Seguimiento
+
+- Consulta de estado.
+- Notificación de aprobación.
+- Notificación de rechazo.
+
+Asociar cada escenario a identificadores de requisitos y reglas de negocio.
+
+No confundir archivos Gherkin documentales con pruebas ejecutadas.
+
+Vincular los escenarios críticos a pruebas automatizadas reales.
+
+## 17. Evidencias
+
+Las pruebas deben producir evidencias reproducibles.
+
+En especial, demostrar la confirmación duplicada de pagos mediante:
+
+- Dos o más recepciones del webhook.
+- Una única transacción financiera aplicada a la obligación.
+- Un único efecto sobre el recaudo.
+- Estado financiero consistente.
+- Evidencia persistida en PostgreSQL.
+
+Realizar pruebas concurrentes reales.
+
+No limitar la evidencia a mocks, respuestas HTTP o mensajes de consola.
+
+Verificar los efectos persistidos.
+
+Generar reportes de pruebas unitarias, integración y Playwright.
+
+No inventar resultados, aprobaciones humanas, porcentajes de cobertura ni métricas que no hayan sido medidos.
+
+## 18. Papel de la IA
+
+La IA se utiliza exclusivamente para acelerar la construcción.
+
+Usos permitidos:
+
+- Análisis funcional.
+- Generación de historias de usuario.
+- Generación de escenarios Gherkin.
+- Diseño de arquitectura.
+- Generación de código.
+- Revisión de código.
+- Generación de pruebas.
+- Identificación de vulnerabilidades.
+- Documentación.
+
+No incorporar LLMs al runtime del portal.
+
+Las siguientes decisiones deben permanecer deterministas:
+
+- Identidad.
+- Autorización.
+- Validación de formularios.
+- Transiciones administrativas.
+- Cálculo de obligaciones.
+- Confirmación de pagos.
+- Conciliación.
+- Idempotencia.
+- Auditoría.
+
+El funcionario humano decide la aprobación o rechazo.
+
+El responsable funcional de la alcaldía o Product Owner autoriza modificaciones de requisitos.
+
+El líder técnico aprueba decisiones de arquitectura.
+
+QA verifica criterios de aceptación.
+
+El desarrollador revisa el código generado.
+
+Documentar los datos que podrían enviarse a servicios de IA y los que permanecerían dentro de ambientes autorizados.
+
+No enviar datos personales reales, secretos, documentos municipales reales ni código propietario no autorizado.
+
+## 19. Control de costos de IA
+
+Reutilizar los principios de FinOps definidos en el desafío A, adaptándolos a este proyecto.
+
+Preparar una estimación específica para el desafío B.
+
+Contemplar:
+
+- Misiones.
+- Modelos seleccionados.
+- Tokens de entrada.
+- Tokens de salida.
+- Tokens cacheados cuando corresponda.
+- Reintentos.
+- Tarifas oficiales verificadas.
+- Presupuesto por misión.
+- Alertas al 70% y 90%.
+- Límite de presupuesto.
+- Estrategia ante sobreconsumo.
+- Revisión humana y retrabajo.
+
+No inventar métricas reales de consumo si Codex no proporciona acceso a ellas.
+
+Separar:
+
+- Costo estimado de construcción con IA.
+- Costo real medido cuando esté disponible.
+- Costo de infraestructura.
+- Costo de IA durante la operación: cero, al no utilizar modelos en runtime.
+
+No incorporar un gateway de IA ni implementar infraestructura FinOps innecesaria para este prototipo.
+
+## 20. Plan de ejecución empresarial
+
+Además de construir el prototipo, producir un plan de ejecución que explique cómo se realizaría el proyecto dentro de Sysman.
+
+Definir responsabilidades de:
+
+- Líder técnico.
+- Business Analyst.
+- Product Owner o responsable funcional municipal.
+- Desarrolladores.
+- QA.
+- DevOps.
+- Especialista en seguridad.
+- Responsable de integraciones financieras.
+
+No asumir que cada responsabilidad necesita una persona diferente.
+
+Definir entregas incrementales, dependencias, riesgos y criterios de aprobación.
+
+Primera entrega: recorrido vertical desde identificación del ciudadano hasta aprobación de la solicitud, incluyendo una integración de pago simulada.
+
+Segunda entrega: robustecimiento, recuperación de fallos, seguridad y evidencias.
+
+Distinguir validación técnica de aceptación funcional.
+
+Definir gates previos a producción:
+
+- Requisitos aprobados.
+- Contratos reales de integración disponibles.
+- Pruebas funcionales satisfactorias.
+- Pruebas de seguridad.
+- Pruebas de concurrencia.
+- Validación de integridad financiera.
+- Gestión de secretos.
+- Protección de datos.
+- Observabilidad.
+- Plan de recuperación.
+- Aprobación humana.
+
+No declarar que el prototipo es production-ready.
+
+## 21. Ambiente UAT
+
+Preparar un ambiente desplegable en Cloudflare y Supabase.
+
+La evaluación debe poder realizarse mediante un navegador.
+
+Preparar datos ficticios reproducibles:
+
+- Dos ciudadanos diferentes.
+- Una persona jurídica.
+- Al menos un funcionario.
+- Varios predios.
+- Solicitudes en diferentes estados.
+- Obligaciones y transacciones simuladas.
+
+Permitir que los evaluadores ejecuten los recorridos sin depender de explicaciones del desarrollador.
+
+Preparar una guía UAT con credenciales de demostración entregadas por un canal adecuado.
+
+No publicar credenciales administrativas ni secretos en el repositorio.
+
+Incluir una sección clara de instrucciones para reiniciar o restaurar datos de prueba mediante un mecanismo autorizado.
+
+El ambiente UAT no debe permitir acceso a servicios ni información real.
+
+No crear recursos cloud de pago, modificar proyectos existentes ni desplegar públicamente sin autorización explícita.
+
+## 22. Restricciones del ambiente local
+
+El equipo disponible es un MacBook Air Apple Silicon con 8 GB de RAM.
+
+Priorizar un entorno ligero.
+
+Antes de instalar o iniciar servicios:
+
+- Inspeccionar recursos disponibles.
+- Verificar versiones existentes.
+- Evitar duplicar instalaciones.
+- Evitar iniciar servicios innecesarios.
+- Identificar posibles conflictos con el laboratorio Oracle del desafío A.
+- No eliminar contenedores, volúmenes, repositorios ni bases de datos existentes.
+- No detener servicios ajenos al desafío B sin autorización.
+
+Utilizar recursos locales o remotos de prueba según disponibilidad, costo y seguridad.
+
+No modificar configuraciones globales de la máquina innecesariamente.
+
+## 23. Documentación requerida
+
+Crear una estructura equivalente a:
+
+- README.md
+- AGENTS.md
+- docs/FUNCTIONAL_DISCOVERY.md
+- docs/REQUIREMENTS.md
+- docs/ASSUMPTIONS.md
+- docs/USER_JOURNEYS.md
+- docs/BUSINESS_RULES.md
+- docs/DOMAIN_MODEL.md
+- docs/ARCHITECTURE.md
+- docs/INTEGRATIONS.md
+- docs/PAYMENT_RECONCILIATION.md
+- docs/SECURITY.md
+- docs/TEST_STRATEGY.md
+- docs/AI_USAGE_POLICY.md
+- docs/AI_COST_POLICY.md
+- docs/EXECUTION_PLAN.md
+- docs/UAT_GUIDE.md
+- docs/OPERATIONS.md
+- docs/TRACEABILITY_MATRIX.md
+- docs/adr/
+- features/
+- missions/
+- evidence/
+- openapi.yaml
+
+Evitar duplicación innecesaria entre documentos.
+
+La documentación debe permitir que otro equipo continúe el proyecto.
+
+Utilizar diagramas Mermaid cuando aporten claridad.
+
+Mantener documentación principal en español y código con identificadores en inglés.
+
+## 24. Misiones
+
+Crear las siguientes misiones:
+
+MISSION_00_SPECIFICATION
+
+Formalizar requisitos, supuestos, historias de usuario, reglas de negocio y escenarios BDD.
+
+MISSION_01_ARCHITECTURE
+
+Diseñar arquitectura, modelo de persistencia, contratos, transacciones, seguridad e integraciones.
+
+MISSION_02_FOUNDATION
+
+Inicializar repositorio, dependencias, configuración, migraciones, autenticación, fixtures y ambientes.
+
+MISSION_03_CITIZEN
+
+Construir los recorridos del ciudadano.
+
+MISSION_04_OFFICER
+
+Construir backoffice, máquina de estados, actuaciones y resolución.
+
+MISSION_05_INTEGRATIONS
+
+Construir pagos simulados, idempotencia, conciliación básica, expediente municipal y Outbox.
+
+MISSION_06_QUALITY
+
+Ejecutar pruebas automatizadas, concurrencia, autorización, seguridad y escenarios de aceptación.
+
+MISSION_07_UAT
+
+Preparar despliegue, datos de demostración, credenciales y guía de evaluación.
+
+MISSION_08_HANDOFF
+
+Completar documentación, evidencias, limitaciones, plan empresarial y entrega final.
+
+Cada misión debe especificar:
+
+- Objetivo.
+- Entradas.
+- Dependencias.
+- Tareas.
+- Entregables.
+- Restricciones.
+- Criterios de aceptación.
+- Evidencias.
+- Gate de salida.
+
+No ejecutar automáticamente una misión posterior sin autorización.
+
+## 25. Priorización y gestión del tiempo
+
+La prueba técnica dispone de un tiempo sugerido de preparación de ocho horas.
+
+Priorizar:
+
+P0 — Obligatorio:
+
+- Recorrido ciudadano.
+- Radicación.
+- Anexos.
+- Consulta de estado.
+- Backoffice.
+- Revisión y aprobación.
+- Fecha de revisión.
+- Acceso restringido.
+- Pago simulado.
+- Confirmación duplicada.
+- Pruebas reproducibles.
+- Plan de ejecución.
+- Documentación.
+
+P1 — Complementario:
+
+- Rechazo.
+- Notificaciones.
+- Constancias PDF.
+- Expediente simulado.
+- Transactional Outbox funcional.
+- Dashboard mejorado.
+
+P2 — Documentar para producción:
+
+- Conciliación bancaria completa.
+- Compensaciones.
+- Devoluciones.
+- Alertas financieras.
+- Integraciones reales.
+- Observabilidad avanzada.
+- Recuperación ante desastres.
+
+No sacrificar pruebas de seguridad, autorización o idempotencia por mejoras visuales.
+
+Si el tiempo resulta insuficiente, entregar primero los requisitos P0 y documentar honestamente lo pendiente.
+
+## 26. Primera instrucción de ejecución
+
+Comenzar exclusivamente con MISSION_00_SPECIFICATION.
+
+Primero inspeccionar el directorio de trabajo y confirmar que no se está modificando el desafío A.
+
+Crear AGENTS.md, las políticas fundamentales y los archivos de misión.
+
+Formalizar la especificación funcional utilizando este prompt como fuente de decisiones.
+
+Crear una matriz que distinga requisitos originales, hallazgos observados, supuestos y extensiones.
+
+Preparar las reglas de negocio y escenarios Gherkin prioritarios.
+
+Identificar contradicciones, riesgos y decisiones pendientes.
+
+No instalar dependencias todavía.
+
+No crear recursos cloud.
+
+No implementar frontend, backend ni persistencia todavía.
+
+Al finalizar, presentar:
+
+1. Resumen de la especificación.
+2. Inventario de archivos creados.
+3. Reglas de negocio identificadas.
+4. Escenarios de aceptación definidos.
+5. Supuestos adoptados.
+6. Riesgos y decisiones pendientes.
+7. Propuesta para la siguiente misión.
+8. Estado del repositorio.
+
+Crear un commit exclusivamente documental si el repositorio está correctamente inicializado.
+
+Detenerse en el gate de aprobación de MISSION_00_SPECIFICATION.
+
+Esperar autorización explícita antes de ejecutar MISSION_01_ARCHITECTURE.

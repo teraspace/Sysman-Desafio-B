@@ -1,0 +1,2 @@
+# Seguridad
+Datos ficticios. Separar CITIZEN/OFFICER/identidades técnicas. Autorizar por rol, dueño y ámbito en backend y RLS. Proteger IDOR/BOLA y anexos; bucket privado y validación servidor de tipo real/tamaño/cantidad/propiedad. Secretos fuera de repo, logs y navegador. Webhooks simulados autenticados. Sin pagos reales ni cloud sin aprobación. Antimalware/retención/monitoreo productivo son futuros.
