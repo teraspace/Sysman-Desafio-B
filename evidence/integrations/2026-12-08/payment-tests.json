@@ -1,0 +1,153 @@
+{
+  "mission": "MISSION_05_INTEGRATIONS",
+  "suite": "PAY-01..22",
+  "observed_at_utc": "2026-12-08T19:56:23.039Z",
+  "target": "local Supabase/PostgreSQL B at 127.0.0.1:23512",
+  "fixture_data": "synthetic; retained; credentials and HMAC secret omitted",
+  "scenarios": [
+    {
+      "id": "PAY-01",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-02",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-03",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-04",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-05",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-06",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-07",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-08",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-09",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-10",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-11",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-12",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-13",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-14",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-15",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-16",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-17",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-18",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-19",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-20",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-21",
+      "outcome": "PASS"
+    },
+    {
+      "id": "PAY-22",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-01",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-02",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-03",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-04",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-05",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-06",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-07",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-08",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-09",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-10",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-11",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-12",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-13",
+      "outcome": "PASS"
+    },
+    {
+      "id": "INT-14",
+      "outcome": "PASS"
+    }
+  ]
+}

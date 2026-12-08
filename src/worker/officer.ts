@@ -302,7 +302,8 @@ api.get("/applications/:applicationId", async (context) => {
         details.intervention_area_m2, details.affects_structure, details.changes_built_area,
         details.justification,
         obligation.amount_cop, obligation.currency, obligation.satisfaction_state AS financial_state,
-        obligation.satisfied_at, reference.external_case_id, reference.sync_state
+        obligation.satisfied_at, reference.external_case_id, reference.sync_state,
+        treasury.state AS treasury_state, treasury.external_reference AS treasury_reference
        FROM public.applications app
        LEFT JOIN public.applicant_snapshots applicant ON applicant.application_id = app.id
        LEFT JOIN public.persons person ON person.id = app.applicant_person_id
@@ -311,6 +312,12 @@ api.get("/applications/:applicationId", async (context) => {
        LEFT JOIN public.application_details details ON details.application_id = app.id
        LEFT JOIN public.payment_obligations obligation ON obligation.application_id = app.id
        LEFT JOIN public.municipal_case_references reference ON reference.application_id = app.id
+       LEFT JOIN LATERAL (
+         SELECT reconciliation.state, reconciliation.external_reference
+         FROM public.treasury_reconciliations reconciliation
+         WHERE reconciliation.obligation_id = obligation.id
+         ORDER BY reconciliation.created_at DESC LIMIT 1
+       ) treasury ON true
        LEFT JOIN public.representations representation ON representation.legal_person_id = app.applicant_person_id
          AND representation.status = 'ACTIVE'
        LEFT JOIN public.persons representative ON representative.id = representation.natural_person_id

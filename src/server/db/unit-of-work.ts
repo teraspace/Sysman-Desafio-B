@@ -87,4 +87,46 @@ export class PostgresUnitOfWork {
       }
     }
   }
+
+  async runAsIntegration<Result>(
+    operation: (transaction: TransactionContext) => Promise<Result>,
+  ): Promise<Result> {
+    this.observe?.("integration_connect_start");
+    const client = (await this.provider.connect()) as PoolClient & TransactionClient;
+    this.observe?.("integration_connect_complete");
+    let transactionOpen = false;
+    let releaseError: Error | undefined;
+
+    try {
+      await client.query("BEGIN");
+      transactionOpen = true;
+      await client.query("SET LOCAL ROLE integration_runtime");
+      this.observe?.("integration_role_set");
+      const result = await operation(transactionContext(client));
+      await client.query("COMMIT");
+      transactionOpen = false;
+      this.observe?.("integration_commit_complete");
+      return result;
+    } catch (error) {
+      if (transactionOpen) {
+        try {
+          await client.query("ROLLBACK");
+        } catch (rollbackError) {
+          releaseError =
+            rollbackError instanceof Error ? rollbackError : new Error("rollback_failed");
+        }
+      }
+      throw error;
+    } finally {
+      if (client.release) {
+        await client.release(releaseError);
+      } else if (client.end) {
+        try {
+          await client.end();
+        } catch {
+          // Preserve the transaction result; request-scoped Worker clients are disposable.
+        }
+      }
+    }
+  }
 }

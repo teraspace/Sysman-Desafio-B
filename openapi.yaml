@@ -428,6 +428,39 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/InvalidInput" }
+  /applications/{applicationId}/payment-obligation:
+    parameters:
+      - { $ref: "#/components/parameters/ApplicationId" }
+    get:
+      tags: [payments]
+      operationId: getCitizenPaymentObligation
+      summary: Consultar el recibo persistido propio
+      responses:
+        "200":
+          description: Obligación y referencias de integración visibles para el ciudadano dueño.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentObligation" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /applications/{applicationId}/payments/simulate:
+    parameters:
+      - { $ref: "#/components/parameters/ApplicationId" }
+    post:
+      tags: [payments]
+      operationId: simulatePayment
+      summary: Generar una confirmación ficticia desde el backend
+      description: No mueve dinero ni recibe datos de tarjeta o cuenta bancaria.
+      responses:
+        "200":
+          description: Resultado firmado y procesado por el webhook simulado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentSimulationResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { description: El simulador local no está configurado. }
   /webhooks/payments/{provider}:
     parameters:
       - name: provider
@@ -438,8 +471,17 @@ paths:
       tags: [payments]
       operationId: receivePaymentWebhook
       summary: Recibir evento firmado de pasarela ficticia
+      description: >-
+        HMAC-SHA256 sobre `timestamp + "." + raw_body`. La marca temporal va en
+        X-Provider-Timestamp; se aceptan 300 segundos de tolerancia. Reintentos
+        legítimos deben firmarse con una marca temporal vigente.
       security:
         - webhookSignature: []
+      parameters:
+        - name: X-Provider-Timestamp
+          in: header
+          required: true
+          schema: { type: string, pattern: "^[0-9]{10}$" }
       requestBody:
         required: true
         content:
@@ -458,6 +500,8 @@ paths:
         "401": { description: Firma ausente/inválida. }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/InvalidInput" }
+        "413": { description: El cuerpo excede 16 KiB. }
+        "503": { description: Falta la configuración del secreto local. }
 components:
   securitySchemes:
     bearerAuth:
@@ -733,11 +777,40 @@ components:
     PaymentWebhook:
       type: object
       required: [event_id, transaction_id, reference, amount_cop, currency, status, occurred_at]
+      additionalProperties: false
       properties:
         event_id: { type: string, minLength: 1, maxLength: 160 }
         transaction_id: { type: string, minLength: 1, maxLength: 160 }
         reference: { type: string, minLength: 1, maxLength: 160 }
-        amount_cop: { type: integer, minimum: 0 }
-        currency: { type: string, maxLength: 3 }
-        status: { type: string, maxLength: 40 }
+        amount_cop: { type: integer, minimum: 1, maximum: 2000000000 }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        status: { type: string, enum: [SUCCEEDED, PENDING, FAILED] }
         occurred_at: { type: string, format: date-time }
+    PaymentObligation:
+      type: object
+      required:
+        [application_id, local_folio, payment_reference, concept, amount_cop, currency, financial_state, reconciliation_state, sync_state]
+      properties:
+        application_id: { type: string, format: uuid }
+        local_folio: { type: [string, "null"] }
+        payment_reference: { type: string }
+        concept: { type: string, const: "Tasa de estudio" }
+        amount_cop: { type: integer, const: 50000 }
+        currency: { type: string, const: COP }
+        financial_state: { type: string, enum: [OPEN, SATISFIED, EXCEPTION] }
+        reconciliation_state: { type: string, enum: [NOT_STARTED, PENDING, RECONCILED, EXCEPTION] }
+        sync_state: { type: string, enum: [NOT_QUEUED, PENDING, SYNCED, RETRYABLE, DEAD_LETTER] }
+        external_case_id: { type: [string, "null"] }
+    PaymentSimulationResult:
+      type: object
+      required: [simulated, outcome, transaction_id, event_id, payment_reference, amount_cop, currency, financial_state]
+      properties:
+        simulated: { type: boolean, const: true }
+        outcome: { type: string, enum: [accepted, duplicate, financial_exception] }
+        classification: { type: [string, "null"] }
+        transaction_id: { type: string }
+        event_id: { type: string }
+        payment_reference: { type: string }
+        amount_cop: { type: integer, const: 50000 }
+        currency: { type: string, const: COP }
+        financial_state: { type: string, enum: [OPEN, SATISFIED, EXCEPTION] }

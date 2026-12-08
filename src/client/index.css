@@ -34,6 +34,10 @@ body {
   display: none;
 }
 
+.citizen-certificate {
+  display: none;
+}
+
 @media print {
   @page {
     size: A4;
@@ -59,6 +63,27 @@ body {
   }
 
   .officer-certificate {
+    display: block !important;
+    width: 100%;
+    color: #0f172a;
+    background: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .citizen-tracking > header {
+    display: none !important;
+  }
+
+  .citizen-tracking > main {
+    display: contents !important;
+  }
+
+  .citizen-tracking > main > :not(.citizen-certificate) {
+    display: none !important;
+  }
+
+  .citizen-certificate {
     display: block !important;
     width: 100%;
     color: #0f172a;

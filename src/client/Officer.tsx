@@ -99,6 +99,8 @@ type OfficerApplication = {
   satisfied_at: string | null;
   external_case_id: string | null;
   sync_state: string | null;
+  treasury_state: string | null;
+  treasury_reference: string | null;
   attachments: Array<{
     id: string;
     file_name: string | null;
@@ -466,6 +468,8 @@ function OfficerDetail({
               value={application.financial_state ?? application.obligation_state}
             />
             <Field label="Conciliación" value={application.reconciliation_state} />
+            <Field label="Estado Tesorería" value={application.treasury_state ?? "Pendiente de envío"} />
+            <Field label="Referencia de recaudo" value={application.treasury_reference} />
             <Field label="Sincronización municipal" value={application.sync_state} />
             <Field label="Referencia externa" value={application.external_case_id} />
           </div>

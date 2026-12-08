@@ -733,6 +733,17 @@ type CitizenTracking = {
   local_folio: string | null;
   administrative_state: string;
   obligation_state: string;
+  reconciliation_state: string;
+  sync_state: string;
+  external_case_id: string | null;
+  payment_reference: string | null;
+  obligation_amount_cop: number | null;
+  obligation_currency: string | null;
+  financial_state: string | null;
+  applicant_name: string | null;
+  applicant_document_type: string | null;
+  applicant_document_number: string | null;
+  address: string | null;
   review_started_at: string | null;
   reviewed_at: string | null;
   resolved_at: string | null;
@@ -757,12 +768,19 @@ function ApplicationTracking({
 }) {
   const [application, setApplication] = useState<CitizenTracking | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const reload = useCallback(async () => {
+    const result = await apiRequest<CitizenTracking>(supabase, `/applications/${applicationId}`);
+    setApplication(result);
+    setError(null);
+  }, [applicationId, supabase]);
+
   useEffect(() => {
     let active = true;
-    void apiRequest<CitizenTracking>(supabase, `/applications/${applicationId}`)
-      .then((result) => {
-        if (active) setApplication(result);
-      })
+    void reload()
+      .then(() => undefined)
       .catch((reason: unknown) => {
         if (active)
           setError(reason instanceof Error ? reason.message : "No se pudo cargar el seguimiento.");
@@ -770,7 +788,29 @@ function ApplicationTracking({
     return () => {
       active = false;
     };
-  }, [applicationId, supabase]);
+  }, [reload]);
+
+  const simulatePayment = async () => {
+    setPaymentBusy(true);
+    setPaymentError(null);
+    setPaymentNotice(null);
+    try {
+      const result = await apiRequest<{
+        outcome: "accepted" | "duplicate" | "financial_exception";
+        transaction_id: string;
+      }>(supabase, `/applications/${applicationId}/payments/simulate`, { method: "POST" });
+      setPaymentNotice(
+        result.outcome === "accepted"
+          ? "Pago simulado confirmado. No se movió dinero."
+          : "La confirmación quedó registrada para revisión financiera.",
+      );
+      await reload();
+    } catch (reason) {
+      setPaymentError(reason instanceof Error ? reason.message : "No se pudo simular el pago.");
+    } finally {
+      setPaymentBusy(false);
+    }
+  };
 
   const date = (value: string | null) =>
     value
@@ -803,9 +843,12 @@ function ApplicationTracking({
       </main>
     );
 
+  const resolution = application.actions.find(
+    (action) => action.action === "APPROVE" || action.action === "REJECT",
+  );
   const rejection = application.actions.find((action) => action.action === "REJECT");
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="citizen-tracking min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-8">
           <div>
@@ -856,6 +899,81 @@ function ApplicationTracking({
               <p className="mt-1 font-semibold text-slate-900">{date(application.resolved_at)}</p>
             </div>
           </div>
+          {application.payment_reference && (
+            <section className="mt-6 rounded-2xl border border-sky-200 bg-sky-50/60 p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold text-slate-950">Recibo y obligación de pago</h2>
+                  <p className="mt-1 text-sm text-slate-600">Tasa de estudio</p>
+                </div>
+                <StatusBadge value={application.financial_state ?? application.obligation_state} />
+              </div>
+              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs text-slate-500">Radicado</dt>
+                  <dd className="mt-1 font-medium text-slate-900">
+                    {application.local_folio ?? "Pendiente"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">Referencia de pago</dt>
+                  <dd className="mt-1 font-mono font-medium text-slate-900">
+                    {application.payment_reference}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">Importe</dt>
+                  <dd className="mt-1 font-medium text-slate-900">
+                    {new Intl.NumberFormat("es-CO", {
+                      style: "currency",
+                      currency: application.obligation_currency ?? "COP",
+                      maximumFractionDigits: 0,
+                    }).format(application.obligation_amount_cop ?? 0)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">Conciliación</dt>
+                  <dd className="mt-1 font-medium text-slate-900">
+                    {application.reconciliation_state}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">Expediente simulado</dt>
+                  <dd className="mt-1 font-medium text-slate-900">
+                    {application.external_case_id ?? "Pendiente de sincronización"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">Sincronización municipal</dt>
+                  <dd className="mt-1 font-medium text-slate-900">{application.sync_state}</dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-xs leading-5 text-slate-600">
+                Simulación local: no existe movimiento de dinero. No ingreses tarjetas, cuentas ni
+                credenciales financieras.
+              </p>
+              {application.financial_state === "OPEN" && (
+                <Button
+                  className="mt-4 rounded-xl"
+                  onClick={() => void simulatePayment()}
+                  disabled={paymentBusy}
+                  data-testid="simulate-payment"
+                >
+                  {paymentBusy ? "Procesando simulación…" : "Simular pago COP 50.000"}
+                </Button>
+              )}
+              {paymentNotice && (
+                <p className="mt-3 text-sm font-medium text-emerald-800" role="status">
+                  {paymentNotice}
+                </p>
+              )}
+              {paymentError && (
+                <p className="mt-3 text-sm font-medium text-rose-800" role="alert">
+                  {paymentError}
+                </p>
+              )}
+            </section>
+          )}
           {rejection && (
             <div
               className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-5"
@@ -875,6 +993,20 @@ function ApplicationTracking({
               <p className="mt-1 text-sm text-emerald-900">
                 Fecha: {date(application.resolved_at)}. Esta constancia no tiene validez jurídica.
               </p>
+              <Button className="print:hidden mt-4 rounded-xl" onClick={() => window.print()}>
+                Imprimir / guardar constancia PDF
+              </Button>
+            </div>
+          )}
+          {application.administrative_state === "REJECTED" && (
+            <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-5">
+              <p className="font-semibold text-rose-950">Resolución de rechazo</p>
+              <p className="mt-1 text-sm text-rose-900">
+                Fecha: {date(application.resolved_at)}. Esta constancia no tiene validez jurídica.
+              </p>
+              <Button className="print:hidden mt-4 rounded-xl" onClick={() => window.print()}>
+                Imprimir / guardar constancia PDF
+              </Button>
             </div>
           )}
           <div className="mt-8">
@@ -901,6 +1033,51 @@ function ApplicationTracking({
             ficticio; no reemplazan una decisión oficial.
           </p>
         </section>
+        {resolution && (
+          <section className="citizen-certificate" data-testid="citizen-certificate">
+            <p className="text-sm font-semibold uppercase tracking-wide">
+              Portal municipal · Demostración
+            </p>
+            <h1 className="mt-3 text-3xl font-bold">
+              Constancia de {resolution.action === "APPROVE" ? "aprobación" : "rechazo"}
+            </h1>
+            <p className="mt-2 text-lg">Radicado local {application.local_folio}</p>
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-5">
+              <div>
+                <dt className="text-sm font-semibold">Solicitante</dt>
+                <dd>{application.applicant_name ?? "Ciudadano titular"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold">Documento</dt>
+                <dd>
+                  {application.applicant_document_type} {application.applicant_document_number}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold">Predio</dt>
+                <dd>{application.address ?? "No registrado"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold">Resultado</dt>
+                <dd>{resolution.action === "APPROVE" ? "Aprobada" : "Rechazada"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold">Fecha de resolución</dt>
+                <dd>{date(application.resolved_at)}</dd>
+              </div>
+              {resolution.reason && (
+                <div className="col-span-2">
+                  <dt className="text-sm font-semibold">Motivo de rechazo</dt>
+                  <dd className="whitespace-pre-wrap">{resolution.reason}</dd>
+                </div>
+              )}
+            </dl>
+            <p className="mt-10 border-t border-slate-300 pt-4 text-xs">
+              Documento de demostración generado desde el estado consultado por el ciudadano. No es
+              una resolución oficial y no tiene validez jurídica.
+            </p>
+          </section>
+        )}
       </main>
     </div>
   );

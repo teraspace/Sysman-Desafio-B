@@ -4,6 +4,8 @@ import { Client } from "pg";
 import { z } from "zod";
 import type { HyperdriveBinding } from "@/server/db/pool";
 import { PostgresUnitOfWork, type TransactionContext } from "@/server/db/unit-of-work";
+import { SandboxPaymentGateway } from "@/server/integrations/payment-gateway";
+import { processSignedPaymentWebhook, signPaymentWebhook } from "@/server/integrations/payment-webhook";
 import { verifySupabaseAccessToken, type VerifiedIdentity } from "@/security/supabase-jwt";
 
 type CitizenEnv = {
@@ -13,6 +15,7 @@ type CitizenEnv = {
     SUPABASE_ANON_KEY: string;
     SUPABASE_ALLOW_HS256_LOOKUP?: string;
     CITIZEN_DEBUG?: string;
+    PAYMENT_WEBHOOK_SECRET?: string;
   };
   Variables: { identity: VerifiedIdentity; accessToken: string };
 };
@@ -39,6 +42,19 @@ function unitOfWork(context: Context<CitizenEnv>): PostgresUnitOfWork {
   };
   return new PostgresUnitOfWork(provider, (stage) =>
     debug(context, "citizen_database_transaction", { stage }),
+  );
+}
+
+function integrationUnitOfWork(context: Context<CitizenEnv>): PostgresUnitOfWork {
+  const provider = {
+    async connect() {
+      const client = new Client({ connectionString: context.env.HYPERDRIVE.connectionString });
+      await client.connect();
+      return client;
+    },
+  };
+  return new PostgresUnitOfWork(provider, (stage) =>
+    debug(context, "integration_database_transaction", { stage }),
   );
 }
 
@@ -757,6 +773,10 @@ api.get("/applications/:applicationId", async (context) => {
       `SELECT app.id AS application_id, app.applicant_person_id, app.property_id,
         app.local_folio, app.administrative_state, app.obligation_state,
         app.reconciliation_state, coalesce(reference.sync_state, 'NOT_QUEUED') AS sync_state,
+        reference.external_case_id, obligation.payment_reference,
+        obligation.amount_cop AS obligation_amount_cop,
+        obligation.currency AS obligation_currency,
+        obligation.satisfaction_state AS financial_state,
         app.created_at, app.submitted_at, app.review_started_at, app.reviewed_at, app.resolved_at,
         detail.property_type, detail.current_use,
         detail.modification_type, detail.description, detail.existing_area_m2,
@@ -773,6 +793,7 @@ api.get("/applications/:applicationId", async (context) => {
        LEFT JOIN public.applicant_relation_declarations declaration ON declaration.application_id = app.id
        LEFT JOIN public.applicant_snapshots applicant ON applicant.application_id = app.id
        LEFT JOIN public.municipal_case_references reference ON reference.application_id = app.id
+       LEFT JOIN public.payment_obligations obligation ON obligation.application_id = app.id
        WHERE app.id = $1`,
       [applicationId],
     );
@@ -807,6 +828,104 @@ api.get("/applications/:applicationId", async (context) => {
       },
     );
   });
+});
+
+api.get("/applications/:applicationId/payment-obligation", async (context) => {
+  const applicationId = uuid.parse(context.req.param("applicationId"));
+  const identity = context.get("identity");
+  return unitOfWork(context).runAsUser(identity, async (transaction) => {
+    const result = await transaction.query<{
+      application_id: string;
+      local_folio: string | null;
+      amount_cop: number;
+      currency: string;
+      payment_reference: string;
+      financial_state: string;
+      reconciliation_state: string;
+      sync_state: string;
+      external_case_id: string | null;
+    }>(
+      `SELECT application.id AS application_id, application.local_folio,
+         obligation.amount_cop, obligation.currency, obligation.payment_reference,
+         obligation.satisfaction_state AS financial_state,
+         application.reconciliation_state,
+         coalesce(reference.sync_state, 'NOT_QUEUED') AS sync_state,
+         reference.external_case_id
+       FROM public.applications application
+       JOIN public.payment_obligations obligation ON obligation.application_id = application.id
+       LEFT JOIN public.municipal_case_references reference ON reference.application_id = application.id
+       WHERE application.id = $1`,
+      [applicationId],
+    );
+    const obligation = result.rows[0];
+    if (!obligation) fail(404, "not_found");
+    return context.json({ ...obligation, concept: "Tasa de estudio" }, 200, {
+      "Cache-Control": "no-store",
+    });
+  });
+});
+
+api.post("/applications/:applicationId/payments/simulate", async (context) => {
+  const applicationId = uuid.parse(context.req.param("applicationId"));
+  const identity = context.get("identity");
+  const secret = context.env.PAYMENT_WEBHOOK_SECRET;
+  if (!secret || secret.length < 32) fail(503, "payment_simulator_not_configured");
+
+  const obligation = await unitOfWork(context).runAsUser(identity, async (transaction) => {
+    const result = await transaction.query<{
+      application_id: string;
+      local_folio: string | null;
+      payment_reference: string;
+      amount_cop: number;
+      currency: string;
+      satisfaction_state: string;
+    }>(
+      `SELECT application.id AS application_id, application.local_folio,
+         obligation.payment_reference, obligation.amount_cop, obligation.currency,
+         obligation.satisfaction_state
+       FROM public.applications application
+       JOIN public.payment_obligations obligation ON obligation.application_id = application.id
+       WHERE application.id = $1`,
+      [applicationId],
+    );
+    const item = result.rows[0];
+    if (!item) fail(404, "not_found");
+    if (item.satisfaction_state !== "OPEN") fail(409, "payment_not_pending");
+    return item;
+  });
+
+  const confirmation = await new SandboxPaymentGateway().createPaymentConfirmation({
+    payment_reference: obligation.payment_reference,
+    amount_cop: obligation.amount_cop,
+    currency: obligation.currency,
+  });
+  const rawBody = new TextEncoder().encode(JSON.stringify(confirmation));
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const signature = await signPaymentWebhook(rawBody, timestamp, secret);
+  const result = await processSignedPaymentWebhook({
+    provider: "sandbox",
+    rawBody,
+    signature,
+    signedTimestamp: timestamp,
+    secret,
+    uow: integrationUnitOfWork(context),
+  });
+
+  return context.json(
+    {
+      simulated: true,
+      outcome: result.outcome,
+      classification: result.classification,
+      transaction_id: confirmation.transaction_id,
+      event_id: confirmation.event_id,
+      payment_reference: obligation.payment_reference,
+      amount_cop: obligation.amount_cop,
+      currency: obligation.currency,
+      financial_state: result.obligation_state ?? obligation.satisfaction_state,
+    },
+    200,
+    { "Cache-Control": "no-store" },
+  );
 });
 
 api.patch("/applications/:applicationId", async (context) => {
