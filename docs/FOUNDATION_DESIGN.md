@@ -17,7 +17,7 @@
 
 ## Aislamiento local
 
-La configuración prevista para `npm run db:start` genera `supabase/config.toml` y `supabase/.env.local` con secretos aleatorios, ambos ignorados por Git y permisos locales restrictivos. El archivo de entorno está dentro de `supabase/` para que Vite no lo cargue como variables del Worker. El CLI debe crear una pila nativa Supabase identificada por la raíz de este repo/branch, con puertos propios. Se habilitarán PostgreSQL, Auth, Storage y gateway, excluyendo PostgREST/Data API, Realtime, Functions, Studio, correo, Analytics y pooler. La verificación de arranque y exclusiones queda pendiente de la ejecución MISSION_02. No apuntará a Cloud, al PostgreSQL Homebrew, ni a Desafío A.
+**Observado en `run-04`:** `npm run db:start` generó `supabase/config.toml` y `supabase/.env.local` con valores locales aleatorios, ignorados por Git y con permisos restrictivos. El archivo de entorno quedó dentro de `supabase/` para que Vite no lo cargara al Worker. Supabase identificó la pila por la raíz de este repo y le asignó PostgreSQL en `127.0.0.1:23512` y gateway en `127.0.0.1:26880`. Se excluyeron PostgREST/Data API, Realtime, Functions, Studio, correo, Analytics y pooler. Las migraciones y pruebas se conectaron a esta pila B; no a Cloud, al PostgreSQL Homebrew (`5432`) ni a Desafío A.
 
 El runtime nativo y los comandos `supabase stack` son experimentales según Supabase. `supabase/.env.local` y `supabase/.temp/.env.local.stack` contienen credenciales necesarias para desarrollo local y no se incluyen en Git ni en logs de evidencia. El estado de una pila detenida se conserva; `db:stop` no destruye datos.
 
@@ -33,11 +33,12 @@ npm run test:integration
 npm run db:stop
 ```
 
-`db:reset` afecta solo la base local de este repo y reaplica migraciones y seed. `foundation:verify` repite reset/seed dos veces y compara huellas, ejecuta Unit/Vite/Worker, pruebas de Postgres/RLS/Storage y escaneo de secretos, conserva logs redactados en `evidence/foundation/`. `db:stop` detiene solo esta pila y preserva su estado. Para borrar esa pila o sus archivos se requiere una decisión separada.
+`db:reset` afecta solo la base local de este repo y reaplica migraciones y seed relacional. `foundation:verify` repite reset/seed dos veces y compara huellas, ejecuta Unit/Vite/Worker, pruebas de Postgres/RLS/Storage y escaneo de secretos, conserva logs redactados en `evidence/foundation/`. En `run-04`, las filas y digests SHA-256 de las 23 tablas coincidieron entre los dos resets. Las pruebas dejan filas y blobs sintéticos locales; la eliminación de blobs de Storage no está verificada. `db:stop` detuvo esta pila y preservó su estado. Para borrar la pila, sus archivos o datos de prueba se requiere una decisión separada.
 
 ## Diferencias entre local y producción
 
 - La prueba local utiliza PostgreSQL y Storage reales de Supabase local; no demuestra Hyperdrive remoto, conectividad TLS en Cloudflare, límites de Workers, JWT keys del proyecto productivo, disponibilidad, carga ni cuotas.
+- No se probó un flujo de registro/inicio de sesión de Supabase Auth. El verificador backend se ejercitó con un servidor JWKS local de pruebas; Storage usó tokens sintéticos firmados con el secreto local.
 - El `SUPABASE_JWT_SECRET` generado solo firma tokens de la prueba Storage local. El backend usa JWKS asimétrico; el código del verificador no acepta HS256.
 - El rol Officer, el ámbito institucional y las decisiones jurídicas requieren un modelo de aprovisionamiento y validación humana antes de UAT; el seed sintético no los autoriza.
 - La Data API local se excluye para el runtime elegido. UAT/prod deberán conservar el acceso restringido o demostrar que RLS/grants no permiten eludir Hono.

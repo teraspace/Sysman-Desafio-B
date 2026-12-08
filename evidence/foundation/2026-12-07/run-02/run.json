@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-07",
+  "status": "INTERRUPTED_BEFORE_INTEGRATION_TESTS",
+  "interruption": "Execution was stopped to repair the log redactor after Supabase CLI output exposed local test credentials. Evidence logs were sanitized before continuation.",
+  "resourceFreePercent": {
+    "before": 33,
+    "afterStart": 32,
+    "minimumRequired": 25
+  },
+  "completed": [
+    {
+      "label": "ci",
+      "status": "passed",
+      "evidence": "ci.log"
+    },
+    {
+      "label": "supabase-start",
+      "status": "passed",
+      "evidence": "supabase-start.log (sanitized)"
+    },
+    {
+      "label": "reset-1",
+      "status": "passed",
+      "evidence": "reset-1.log"
+    },
+    {
+      "label": "provision-1",
+      "status": "passed",
+      "evidence": "provision-1.log"
+    },
+    {
+      "label": "reset-2",
+      "status": "passed",
+      "evidence": "reset-2.log"
+    },
+    {
+      "label": "provision-2",
+      "status": "passed",
+      "evidence": "provision-2.log"
+    },
+    {
+      "label": "FOUNDATION-14-after-redaction",
+      "status": "passed",
+      "evidence": "secrets-after-redaction.log"
+    }
+  ],
+  "seedFingerprintComparisonPerformedAfterInterruption": {
+    "identical": true,
+    "evidence": [
+      "seed-first.json",
+      "seed-second.json"
+    ]
+  },
+  "cleanup": {
+    "status": "stack unavailable/stopped",
+    "evidence": "post-stop-status.log"
+  },
+  "notRun": [
+    "integration-tests",
+    "worker-smoke",
+    "full-run-final-stop"
+  ]
+}

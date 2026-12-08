@@ -1,0 +1,5 @@
+
+> sysman-municipal-portal-foundation@0.1.0 db:stop
+> SUPABASE_EXPERIMENTAL_STACK=1 supabase stop
+
+{"stopped":["7c4fea3139692dcabca6804366ca66d4a1427162915cf7feddc4d3a28492a77a"],"not_running":[],"message":""}

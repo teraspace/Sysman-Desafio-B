@@ -1,0 +1,12 @@
+
+> sysman-municipal-portal-foundation@0.1.0 db:start
+> npm run db:prepare && SUPABASE_EXPERIMENTAL_STACK=1 supabase start --runtime native --preparation on-demand --exclude rest,realtime,functions,studio,mail,analytics,pooler
+
+
+> sysman-municipal-portal-foundation@0.1.0 db:prepare
+> node scripts/prepare-local-stack.mjs
+
+Configuración local aislada preparada; secretos guardados fuera de Git.
+[task] start: Starting local Supabase stack...
+[task] done: Stack is ready.
+{"id":"7c4fea3139692dcabca6804366ca66d4a1427162915cf7feddc4d3a28492a77a","runtime":"native","endpoints":{"database.sql":{"protocol":"tcp","address":"127.0.0.1","port":23512,"url":"tcp://127.0.0.1:23512"},"auth.http":{"protocol":"http","address":"127.0.0.1","port":26880,"url":"http://127.0.0.1:26880"},"storage.http":{"protocol":"http","address":"127.0.0.1","port":26880,"url":"http://127.0.0.1:26880"}},"lazy_services":["auth","storage"],"env":{"API_URL":"http://127.0.0.1:26880","DB_URL":"[REDACTED_LOCAL_DB_URL]","PUBLISHABLE_KEY":"[REDACTED]","SECRET_KEY":"[REDACTED]","ANON_KEY":"[REDACTED]","SERVICE_ROLE_KEY":"[REDACTED]","STORAGE_S3_URL":"http://127.0.0.1:26880/storage/v1/s3","S3_PROTOCOL_ACCESS_KEY_ID":"[REDACTED]","S3_PROTOCOL_ACCESS_KEY_SECRET":"[REDACTED]","S3_PROTOCOL_REGION":"local"},"message":""}

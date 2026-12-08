@@ -1,0 +1,60 @@
+
+> sysman-municipal-portal-foundation@0.1.0 ci
+> npm run typecheck && npm run build && npm run lint && npm run format:check && npm test && npm run check:secrets
+
+
+> sysman-municipal-portal-foundation@0.1.0 typecheck
+> tsc --noEmit
+
+
+> sysman-municipal-portal-foundation@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building sysman_portal_foundation environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sysman_portal_foundation/wrangler.json   1.46 kB │ gzip:  0.73 kB
+dist/sysman_portal_foundation/index.js       40.77 kB │ gzip: 11.58 kB
+
+✓ built in 26ms
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 25 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/client/.assetsignore                0.02 kB
+dist/client/index.html                   0.55 kB │ gzip:  0.33 kB
+dist/client/assets/index-D6_qZtJ4.css   10.26 kB │ gzip:  2.91 kB
+dist/client/assets/index-BRvZWA1Z.js   255.31 kB │ gzip: 80.16 kB
+
+✓ built in 126ms
+
+> sysman-municipal-portal-foundation@0.1.0 lint
+> eslint .
+
+
+> sysman-municipal-portal-foundation@0.1.0 format:check
+> prettier --check "src/**/*.{ts,tsx,css}" "scripts/**/*.{js,mjs}" "*.{json,jsonc,js,ts,mjs}" ".github/**/*.yml"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> sysman-municipal-portal-foundation@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/charly/Documents/ChatGPT/Sysman-Desafio-B
+
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  22:28:08
+   Duration  297ms (import 68%, tests 24%, transform 6%, worker 3%)
+
+
+> sysman-municipal-portal-foundation@0.1.0 check:secrets
+> node scripts/check-secrets.mjs
+
+FOUNDATION-14 passed: no credential patterns in source or client bundle.

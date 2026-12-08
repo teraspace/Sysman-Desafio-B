@@ -1,0 +1,35 @@
+
+> sysman-municipal-portal-foundation@0.1.0 db:start
+> npm run db:prepare && SUPABASE_EXPERIMENTAL_STACK=1 supabase start --runtime native --preparation on-demand --exclude rest,realtime,functions,studio,mail,analytics,pooler
+
+
+> sysman-municipal-portal-foundation@0.1.0 db:prepare
+> node scripts/prepare-local-stack.mjs
+
+Configuración local aislada preparada; secretos guardados fuera de Git.
+WARN: auth.email.enable_signup is deprecated and will be removed in v4, use auth.email.enabled instead.
+Resolved service versions:
+  database  17.12.0.006-r0  (specifier linked; unlinked)
+  rest      v16.6-r0  (specifier linked; unlinked)
+  auth      v2.199.0-r0  (specifier linked; unlinked)
+  realtime  v2.181.0-r0  (specifier linked; unlinked)
+  storage   v1.103.0-r0  (specifier linked; unlinked)
+  imgproxy  v3.26.0-r0  (specifier linked; unlinked)
+  functions v1.80.0-r0  (specifier linked; unlinked)
+  studio    2026.11.30-sha-2135b29-r0  (specifier linked; unlinked)
+  pgmeta    v1.1.0-r0  (specifier linked; unlinked)
+  mail      v1.31.3-r0  (specifier linked; unlinked)
+  analytics v1.50.15-r1  (specifier linked; unlinked)
+  pooler    v2.10.3-r0  (specifier linked; unlinked)
+Created supabase/supabase.lock.
+[task] start: Starting local Supabase stack...
+Seeding globals from roles.sql...
+Applying migration 202612070001_foundation.sql...
+[task] failed: ERROR: syntax error at or near "authorization" (SQLSTATE 42601)
+At statement: 87
+CREATE POLICY persons_select_authorized ON public.persons
+  FOR SELECT TO authenticated USING (
+    EXISTS (
+      SELECT 1 FROM public.account_person_authorizations authorization
+                                                         ^
+{"_tag":"Error","error":{"code":"ExperimentalStackStartError","message":"ERROR: syntax error at or near \"authorization\" (SQLSTATE 42601)\nAt statement: 87\nCREATE POLICY persons_select_authorized ON public.persons\n  FOR SELECT TO authenticated USING (\n    EXISTS (\n      SELECT 1 FROM public.account_person_authorizations authorization\n                                                         ^"}}

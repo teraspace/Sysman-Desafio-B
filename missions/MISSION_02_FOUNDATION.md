@@ -2,7 +2,7 @@
 
 ## Estado y autorización
 
-**Autorizada por el usuario el 2026-12-07; ejecución en curso.** Aprobación y decisiones funcionales en `docs/source/MISSION_02_APPROVAL_2026-12-07.txt`. No se simula aprobación de BA, Sysman ni alcaldía.
+**Cerrada experimentalmente el 2026-12-07.** Fue autorizada por el usuario mediante `docs/source/MISSION_02_APPROVAL_2026-12-07.txt`. No se simula aprobación de BA, Sysman ni alcaldía. Los resultados están en `docs/FOUNDATION_RESULTS.md`; la corrida completa es `evidence/foundation/2026-12-07/run-04/`.
 
 ## Objetivo y alcance
 
@@ -40,4 +40,4 @@ No implementar recorridos Citizen/Officer, webhook de pagos completo, conciliaci
 
 ## Gate de salida
 
-Informar el resultado de todas las pruebas, consumo medido, riesgos y estado del commit. El cierre de MISSION_02 solo habilita revisión del siguiente gate; no se ejecuta MISSION_03 automáticamente.
+MISSION_02 está cerrada con FOUNDATION-01..14 aprobadas en la corrida 04, evidencia preservada y cambios versionados. El cierre solo habilita revisión del siguiente gate; no se ejecuta MISSION_03 automáticamente. No iniciar MISSION_03 sin una autorización explícita posterior.

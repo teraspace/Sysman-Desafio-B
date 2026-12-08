@@ -1,0 +1,57 @@
+
+> sysman-municipal-portal-foundation@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+
+
+ RUN  v5.1.2 /Users/charly/Documents/ChatGPT/Sysman-Desafio-B
+
+ ❯ tests/integration/foundation.test.ts (9 tests | 2 failed) 2067ms
+   ❯ Foundation PostgreSQL and Storage (9)
+     × FOUNDATION-11 enforces the normalized document unique key under concurrent writes 12ms
+     × FOUNDATION-12 enforces private Storage upload, read, denial and signed URL 1968ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/foundation.test.ts > Foundation PostgreSQL and Storage > FOUNDATION-11 enforces the normalized document unique key under concurrent writes
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/integration/foundation.test.ts:261:70
+    259|       ),
+    260|     ]);
+    261|     expect(writes.filter((result) => result.status === "fulfilled")).t…
+       |                                                                      ^
+    262|     const rejected = writes.find((result) => result.status === "reject…
+    263|     expect(rejected?.status).toBe("rejected");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/foundation.test.ts > Foundation PostgreSQL and Storage > FOUNDATION-12 enforces private Storage upload, read, denial and signed URL
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/integration/foundation.test.ts:324:31
+    322|     const signedUrl = new URL(signedBody.signedURL ?? "", apiUrl);
+    323|     const signedRead = await fetch(signedUrl, { headers: { apikey: ano…
+    324|     expect(signedRead.status).toBe(200);
+       |                               ^
+    325|     assertMemoryHeadroom();
+    326|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  22:28:25
+   Duration  2.36s (tests 95%, import 5%)

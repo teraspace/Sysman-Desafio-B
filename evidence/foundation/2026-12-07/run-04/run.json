@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-07",
+  "results": [
+    {
+      "label": "resource-before",
+      "command": "memory_pressure",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "resource-before-guard",
+      "freePercent": 33,
+      "minimumPercent": 25
+    },
+    {
+      "label": "ci",
+      "command": "npm run ci",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "supabase-start",
+      "command": "npm run db:start",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "resource-after-start",
+      "command": "memory_pressure",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "resource-after-start-guard",
+      "freePercent": 34,
+      "minimumPercent": 25
+    },
+    {
+      "label": "reset-1",
+      "command": "npm run db:reset",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "env-1",
+      "command": "npm run db:env",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "provision-1",
+      "command": "npm run db:provision",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "seed-first",
+      "command": "/opt/homebrew/Cellar/node/26.11.1_1/bin/node scripts/seed-fingerprint.mjs evidence/foundation/2026-12-07/run-04/seed-first.json",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "reset-2",
+      "command": "npm run db:reset",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "env-2",
+      "command": "npm run db:env",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "provision-2",
+      "command": "npm run db:provision",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "seed-second",
+      "command": "/opt/homebrew/Cellar/node/26.11.1_1/bin/node scripts/seed-fingerprint.mjs evidence/foundation/2026-12-07/run-04/seed-second.json",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "seed-repeatability",
+      "exitCode": 0
+    },
+    {
+      "label": "integration-tests",
+      "command": "npm run test:integration",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "resource-before-stop",
+      "command": "memory_pressure",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "resource-before-stop-guard",
+      "freePercent": 32,
+      "minimumPercent": 25
+    },
+    {
+      "label": "supabase-stop",
+      "command": "npm run db:stop",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "resource-after-stop",
+      "command": "memory_pressure",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "worker-smoke",
+      "command": "npm run test:worker",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "secrets-final",
+      "command": "npm run check:secrets",
+      "exitCode": 0,
+      "signal": null
+    }
+  ]
+}
