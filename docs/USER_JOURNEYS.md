@@ -20,7 +20,7 @@ Bandeja autorizada → abrir sin cambio de estado → comprobar obligación sati
 
 ## PAY-01 Pago simulado
 
-Webhook con firma de prueba → validar referencia, estado, COP y COP 50.000 exactos → guardar evento/transacción y aplicar satisfacción una vez. Replay o eventos distintos del mismo tx no duplican efecto. Parcial/sobrepago no satisface y queda discrepancia. Segunda transacción real queda como excepción sin segundo recaudo/devolución automática.
+Webhook con firma de prueba → validar referencia, estado, COP y COP 50.000 exactos → guardar evento/transacción y aplicar satisfacción una vez. Replay o eventos distintos del mismo tx no duplican efecto. Parcial/sobrepago no satisface y queda discrepancia. Segunda transacción real queda como excepción sin segundo recaudo, bloqueo automático ni devolución automática mientras el pago original siga satisfaciendo la obligación.
 
 ## INT-01 Expediente
 

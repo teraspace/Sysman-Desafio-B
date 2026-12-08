@@ -33,6 +33,7 @@ Feature: Confirmación idempotente de pagos
     When llega transacción externa distinta para la obligación
     Then se conserva como excepción sin segundo recaudo automático
     And no se inicia una devolución automática
+    And el trámite no se bloquea automáticamente mientras el pago original exacto mantenga satisfecha la obligación
   Scenario Outline: Pago parcial o mayor no satisface obligación
     Given una obligación pendiente de COP 50.000
     And un webhook autenticado en COP con monto <monto>

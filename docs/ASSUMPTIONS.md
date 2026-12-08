@@ -6,12 +6,12 @@ Un municipio de referencia (Mosquera), un permiso simulado, datos ficticios, tar
 
 ## Resuelto por aprobación explícita del usuario — 2026-12-07
 
-La aprobación cubre MISSION_00_SPECIFICATION y autoriza MISSION_01_ARCHITECTURE. No se atribuye a BA, Sysman ni alcaldía.
+MISSION_00 y MISSION_01 fueron aprobadas por el usuario el 2026-12-07. La aprobación separada de MISSION_02 y sus decisiones están preservadas en `docs/source/MISSION_02_APPROVAL_2026-12-07.txt`. Ninguna se atribuye a BA, Sysman ni alcaldía.
 
 1. **Relación con predio:** el ciudadano declara propietario, copropietario, representante autorizado u otra relación y presenta soportes para revisión humana. No se hace verificación oficial. El funcionario marca revisión de identificación, relación y soportes antes de aprobar.
 2. **Predio manual:** se puede radicar y permanece pendiente de verificación. El funcionario registra verificación antes de aprobar. No se actualiza el catálogo y se conserva snapshot de radicación.
 3. **Importe:** solo COP 50.000 exactos satisfacen obligación. Parcial o sobrepago son discrepancia, no satisfacen y se conserva la transacción externa autenticada; revisión financiera y compensación son manuales/autorizadas.
-4. **Duplicados:** separar replay del mismo webhook, eventos distintos de la misma transacción y segunda transacción real. Los dos primeros no duplican efectos; la tercera se conserva como excepción sin segundo recaudo ni devolución automática.
+4. **Duplicados:** separar replay del mismo webhook, eventos distintos de la misma transacción y segunda transacción real. Los dos primeros no duplican efectos; la tercera se conserva como excepción sin segundo recaudo ni devolución automática. Si el pago original exacto sigue satisfaciendo la obligación, esa segunda transacción no bloquea automáticamente el trámite.
 5. **Radicación:** el portal genera radicado local. Caída del expediente municipal no bloquea. Solicitud, número, actuación inicial y Outbox son atómicos; sincronización eventual e idempotente, separada del estado administrativo. Autoridad de producción queda pendiente con Sysman/alcaldía.
 6. **Fechas:** guardar UTC `created_at`, `updated_at`, `submitted_at`, `review_started_at`, `reviewed_at`, `resolved_at`; presentar `America/Bogota`. Inicio fija `review_started_at`; aprobar/rechazar fija `reviewed_at` y `resolved_at`; cada actuación identifica actor.
 7. **Identidad y representación:** unicidad por tipo y número de documento normalizado; identidad, persona y autorización separadas; una persona natural puede representar varias entidades jurídicas; una entidad puede tener representantes explícitos; conocer el NIT no concede acceso. Vínculos de demo sintéticos, sin verificación externa.
@@ -19,7 +19,6 @@ La aprobación cubre MISSION_00_SPECIFICATION y autoriza MISSION_01_ARCHITECTURE
 ## Pendiente de validación humana antes de implementación/UAT o producción
 
 - Confirmar autoridad y formato definitivo del radicado oficial/folio y expediente con Sysman y la alcaldía.
-- Definir si una segunda transacción real posterior a un pago exacto válido bloquea inicio/resolución administrativa hasta revisión financiera; la excepción se conserva en ambos casos.
 - Acordar qué documentos y criterio de revisión bastan para declarar relación con el inmueble y cómo se registra “otra”. El prototipo no sustituye criterio jurídico.
 - Acordar procesos de alta, revisión, suspensión y baja de representantes; en laboratorio se usarán vínculos sintéticos explícitos.
 - Definir responsable, plazos y autorizaciones para conciliar, compensar o devolver dinero en un sistema real.

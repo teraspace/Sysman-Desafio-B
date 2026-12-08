@@ -105,7 +105,7 @@ stateDiagram-v2
   }
 ```
 
-La clasificación de la entrega webhook diferencia `SAME_EVENT_REPLAY`, `SAME_TRANSACTION_NEW_EVENT`, `EXACT_VALID`, `PARTIAL`, `OVERPAYMENT`, `DIFFERENT_TRANSACTION` e `INVALID`. Un pago exacto previo conserva la satisfacción si llega otro tx; la excepción financiera permanece. Si esa excepción bloquea revisión administrativa es decisión humana pendiente, identificada en `docs/ASSUMPTIONS.md`.
+La clasificación de la entrega webhook diferencia `SAME_EVENT_REPLAY`, `SAME_TRANSACTION_NEW_EVENT`, `EXACT_VALID`, `PARTIAL`, `OVERPAYMENT`, `DIFFERENT_TRANSACTION` e `INVALID`. Un pago exacto previo conserva la satisfacción si llega otro tx; la segunda transacción permanece como excepción independiente y no bloquea automáticamente el trámite. Esta regla fue resuelta por la aprobación del usuario de MISSION_02; no implica aprobación de BA ni política productiva.
 
 ### Sincronización externa
 

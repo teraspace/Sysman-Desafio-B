@@ -37,7 +37,7 @@ Las reglas siguientes fueron aprobadas explícitamente por el usuario el 2026-12
 - **BR-PAY-01:** obligación demo exacta COP 50.000; solo transacción autenticada, exitosa, en COP, con referencia y monto exactos puede satisfacerla.
 - **BR-PAY-02:** parcial o sobrepago autenticado se conserva como discrepancia y no satisface obligación.
 - **BR-PAY-03:** replay del mismo evento o eventos distintos del mismo transaction ID no repiten aplicación.
-- **BR-PAY-04:** segundo transaction ID real se guarda como excepción; sin segundo recaudo ni devolución automática.
+- **BR-PAY-04:** segundo transaction ID real se guarda como excepción; sin segundo recaudo ni devolución automática. Si el pago original exacto mantiene satisfecha la obligación, la excepción no bloquea automáticamente el trámite.
 - **BR-PAY-05:** mismo event ID con payload incompatible no sobrescribe original y crea discrepancia auditable.
 - **BR-PAY-06:** pago y conciliación son estados distintos; fallo de Tesorería no borra pago. Compensación/devolución requiere autorización humana e idempotencia.
 - **BR-INT-01:** Outbox se escribe en la transacción de origen; despacho posterior al commit, al menos una vez, consumo idempotente; no se promete exactly-once.

@@ -51,7 +51,7 @@
 - **REQ-PAY-002:** recibir webhooks autenticados con ID de evento/transacción, referencia, monto, moneda, estado y fecha.
 - **REQ-PAY-003:** validar firma, referencia, estado, COP e importe exacto antes de satisfacer obligación.
 - **REQ-PAY-004:** aplicar idempotencia bajo repetición/concurrencia; mismo evento o eventos distintos de la misma transacción externa no producen efecto financiero duplicado.
-- **REQ-PAY-005:** una transacción externa distinta para la obligación se conserva como evidencia/excepción y no aplica segundo recaudo ni genera devolución automática.
+- **REQ-PAY-005:** una transacción externa distinta para la obligación se conserva como evidencia/excepción y no aplica segundo recaudo, invalida el pago original, bloquea automáticamente el trámite ni genera devolución automática cuando la obligación permanece satisfecha.
 - **REQ-PAY-006:** pagos parciales y superiores a COP 50.000 se registran como discrepancias, no satisfacen obligación y no se descartan si fueron autenticados.
 - **REQ-PAY-007:** separar satisfacción de obligación, recepción de transacción y conciliación con Tesorería. Compensación/devolución exige revisión y autorización financiera.
 - **REQ-INT-001:** aislar adaptadores de predio, expediente, pasarela y Tesorería detrás de contratos.

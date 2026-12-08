@@ -1,0 +1,294 @@
+Se aprueba MISSION_01_ARCHITECTURE y se autoriza ejecutar MISSION_02_FOUNDATION.
+
+## 1. Resolución de decisiones pendientes
+
+### Autoridad del radicado
+
+El portal genera el radicado local en el ambiente UAT.
+
+La autoridad definitiva para generar radicados oficiales deberá validarse con Sysman y la alcaldía antes de producción.
+
+### Segunda transacción financiera
+
+Si una obligación ya cuenta con un pago válido, una segunda transacción externa diferente debe registrarse como excepción financiera independiente.
+
+No aplicar nuevamente el recaudo.
+
+No invalidar automáticamente el pago original.
+
+No bloquear automáticamente el trámite si la obligación original permanece satisfecha.
+
+No ejecutar devoluciones automáticas.
+
+### Representación jurídica
+
+Utilizar relaciones sintéticas de representación autorizada.
+
+La legitimidad de la representación y la suficiencia documental quedan sujetas a revisión humana.
+
+No implementar verificaciones jurídicas externas.
+
+### Contratos de integración
+
+Los contratos reales de Sysman, Tesorería, expediente municipal y pasarela de pagos no están disponibles.
+
+Utilizar adaptadores simulados y documentar las dependencias necesarias para producción.
+
+Actualizar la especificación, supuestos, reglas y escenarios BDD con estas decisiones.
+
+## 2. Arquitectura autorizada
+
+Se aprueba:
+
+- React + Vite + TypeScript.
+- Tailwind CSS + shadcn/ui.
+- Hono sobre Cloudflare Workers.
+- Frontend y API bajo el mismo origen.
+- Supabase PostgreSQL, Auth y Storage.
+- Hyperdrive + node-postgres como adaptador principal.
+- Monolito modular.
+- Arquitectura hexagonal.
+- Unit of Work.
+- Transactional Outbox.
+
+Mantener las reglas de negocio en TypeScript.
+
+Utilizar PostgreSQL para persistencia, atomicidad, concurrencia, restricciones e integridad.
+
+No trasladar indiscriminadamente reglas de negocio a PL/pgSQL.
+
+## 3. Inspección del ambiente
+
+Antes de instalar dependencias:
+
+- Inspeccionar recursos disponibles.
+- Verificar espacio en disco y memoria.
+- Identificar versiones instaladas de Node.js, npm, PostgreSQL y herramientas existentes.
+- Identificar conflictos con el laboratorio Oracle del desafío A.
+- Evaluar el consumo de recursos de Supabase local.
+- Seleccionar el ambiente de desarrollo más ligero que permita ejecutar pruebas reales.
+
+El equipo es un MacBook Air Apple Silicon con 8 GB de RAM.
+
+No modificar el desafío A.
+
+No eliminar ni detener servicios, contenedores o volúmenes existentes sin autorización.
+
+No realizar instalaciones globales innecesarias.
+
+Si existe un bloqueo por recursos, presentar alternativas antes de efectuar cambios destructivos.
+
+## 4. Inicialización del proyecto
+
+Crear la estructura de código aprobada en MISSION_01.
+
+Configurar:
+
+- TypeScript estricto.
+- Vite.
+- React.
+- Hono.
+- Wrangler.
+- Tailwind.
+- shadcn/ui.
+- Zod.
+- Vitest.
+- Playwright.
+- Linter y formatter.
+- Lockfile.
+- Variables de ambiente.
+- Configuración de CI.
+
+Utilizar versiones compatibles, verificadas contra documentación oficial vigente.
+
+Preparar scripts reproducibles para instalación, desarrollo, compilación, migraciones, seeds y pruebas.
+
+No introducir dependencias sin una justificación concreta.
+
+Crear una página mínima y un endpoint de health check únicamente para comprobar la infraestructura.
+
+No implementar todavía los recorridos funcionales del ciudadano ni del funcionario.
+
+## 5. Persistencia
+
+Implementar las migraciones iniciales correspondientes al modelo aprobado.
+
+Contemplar:
+
+- Identidades y personas.
+- Roles y representaciones.
+- Predios.
+- Relaciones persona-predio.
+- Solicitudes.
+- Anexos.
+- Actuaciones.
+- Obligaciones de pago.
+- Transacciones financieras.
+- Eventos de pago.
+- Discrepancias.
+- Referencias de expedientes.
+- Notificaciones.
+- Outbox.
+
+Definir claves primarias, claves foráneas, restricciones CHECK, restricciones UNIQUE e índices necesarios.
+
+Crear fixtures exclusivamente ficticios.
+
+Las migraciones deben poder ejecutarse sobre una base de datos aislada y limpia.
+
+No modificar bases de datos existentes.
+
+## 6. Unit of Work
+
+Implementar una abstracción transaccional reutilizable que permita ejecutar varios repositorios dentro de una misma transacción PostgreSQL.
+
+La implementación debe garantizar:
+
+- BEGIN.
+- COMMIT.
+- ROLLBACK ante errores.
+- Liberación adecuada de conexiones.
+- Contexto de autorización limitado a la transacción.
+- Consultas parametrizadas.
+- Ausencia de llamadas externas mientras una transacción permanece abierta.
+
+Todos los repositorios participantes deben compartir el mismo cliente transaccional.
+
+No simular atomicidad mediante llamadas REST independientes.
+
+Preparar el adaptador para Hyperdrive y un mecanismo de conexión directa equivalente para desarrollo local.
+
+Verificar las diferencias entre desarrollo local y runtime Workers.
+
+No asumir que una prueba local certifica el comportamiento del servicio Hyperdrive real.
+
+## 7. Autenticación y RLS
+
+Implementar la infraestructura de autenticación y autorización.
+
+Validar criptográficamente los JWT y sus claims relevantes.
+
+No confiar en roles suministrados directamente por el cliente ni en metadatos editables por el usuario.
+
+Utilizar roles técnicos de base de datos con privilegios mínimos.
+
+No utilizar el propietario de las tablas, un superusuario ni un rol BYPASSRLS para operaciones normales de usuarios.
+
+Establecer el contexto de autorización dentro de cada transacción.
+
+El contexto de identidad no debe sobrevivir al COMMIT o ROLLBACK.
+
+Verificar que la reutilización de conexiones no permita fuga de información entre usuarios.
+
+Evaluar los riesgos de caché de consultas sobre información dependiente de identidad y deshabilitarla cuando no pueda garantizarse el aislamiento.
+
+Restringir permisos de acceso directo mediante la Data API de Supabase para evitar que un cliente pueda eludir los casos de uso de Hono.
+
+Separar identidades humanas de identidades técnicas de integración.
+
+No copiar automáticamente ejemplos de documentación que otorguen privilegios administrativos excesivos.
+
+## 8. Storage
+
+Preparar un bucket privado para anexos.
+
+Configurar políticas de acceso restringido.
+
+Implementar una prueba mínima de:
+
+- Carga autorizada.
+- Lectura autorizada.
+- Lectura denegada a otro ciudadano.
+- Acceso mediante URL firmada temporal.
+
+No utilizar documentos reales.
+
+Documentar la estrategia posterior de validación, limpieza de archivos huérfanos e inmutabilidad después de radicar.
+
+## 9. Pruebas obligatorias de infraestructura
+
+Ejecutar y conservar evidencia de:
+
+FOUNDATION-01: compilación TypeScript.
+
+FOUNDATION-02: compilación del frontend Vite.
+
+FOUNDATION-03: ejecución local del Worker con Hono.
+
+FOUNDATION-04: conexión PostgreSQL real.
+
+FOUNDATION-05: transacción exitosa.
+
+FOUNDATION-06: rollback provocado después de varias escrituras.
+
+FOUNDATION-07: aislamiento entre dos ciudadanos mediante RLS.
+
+FOUNDATION-08: reutilización de conexiones sin fuga del contexto de identidad.
+
+FOUNDATION-09: intento de escalamiento de privilegios.
+
+FOUNDATION-10: rechazo de acceso directo no autorizado a datos protegidos.
+
+FOUNDATION-11: restricciones de unicidad ante operaciones concurrentes.
+
+FOUNDATION-12: acceso restringido a Storage.
+
+FOUNDATION-13: aplicación reproducible de migraciones y fixtures.
+
+FOUNDATION-14: ausencia de secretos en el repositorio y artefactos del frontend.
+
+No considerar una prueba aprobada si únicamente se ha escrito su código.
+
+Distinguir pruebas ejecutadas, fallidas, pendientes y bloqueadas.
+
+Verificar los resultados persistidos en PostgreSQL cuando corresponda.
+
+## 10. Restricciones cloud
+
+No crear proyectos cloud, desplegar públicamente, contratar servicios ni modificar recursos existentes sin autorización explícita.
+
+Preparar la configuración para Cloudflare y Supabase, utilizando valores de ejemplo donde todavía no existan recursos autorizados.
+
+La validación efectiva de Hyperdrive contra Supabase remoto podrá quedar pendiente para UAT si no existe un ambiente autorizado.
+
+No afirmar que se ha verificado una integración cloud que solamente se ejecutó de forma local.
+
+## 11. Control de alcance
+
+Esta misión establece los cimientos técnicos.
+
+No implementar todavía:
+
+- Wizard ciudadano.
+- Dashboard municipal.
+- Máquina de estados funcional completa.
+- Webhook de pagos completo.
+- Conciliación.
+- Despacho Outbox.
+- Constancias PDF.
+- Despliegue público.
+
+Estas funcionalidades corresponden a misiones posteriores.
+
+## 12. Informe de salida
+
+Al finalizar presentar:
+
+1. Estado del ambiente local.
+2. Dependencias y versiones seleccionadas.
+3. Estructura del proyecto.
+4. Migraciones implementadas.
+5. Estrategia Unit of Work.
+6. Autenticación y políticas RLS.
+7. Infraestructura Storage.
+8. Resultados reales de las pruebas FOUNDATION.
+9. Evidencias reproducibles.
+10. Consumo de recursos observado.
+11. Riesgos, bloqueos y limitaciones.
+12. Estado del repositorio.
+
+Crear el commit correspondiente.
+
+Detenerse en el gate de MISSION_02_FOUNDATION.
+
+No iniciar MISSION_03_CITIZEN sin autorización explícita.

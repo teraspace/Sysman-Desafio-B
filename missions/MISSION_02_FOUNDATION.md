@@ -1,28 +1,43 @@
 # MISSION_02_FOUNDATION
 
-## Objetivo
-Inicializar repo, dependencias, configuración, migraciones, autenticación y fixtures mínimos.
+## Estado y autorización
 
-## Entradas
-MISION_01 aprobada; stack/versiones y recursos autorizados.
+**Autorizada por el usuario el 2026-12-07; ejecución en curso.** Aprobación y decisiones funcionales en `docs/source/MISSION_02_APPROVAL_2026-12-07.txt`. No se simula aprobación de BA, Sysman ni alcaldía.
 
-## Dependencias
-Gate de arquitectura; permiso para instalar/iniciar; permiso independiente si hay cloud.
+## Objetivo y alcance
 
-## Tareas
-Inspeccionar Mac/servicios; lockfiles/CI; secretos locales; esquema y fixture reproducibles; Auth/RBAC/RLS.
+Crear la base técnica aislada del portal ficticio: React/Vite/TypeScript, Hono/Workers, migraciones PostgreSQL, Unit of Work, Auth/JWT/RLS, Storage privado, seed repetible, CI y pruebas FOUNDATION-01..14. El único endpoint funcional de aplicación es health check; la página solo confirma que el frontend carga.
+
+## Decisiones de entrada
+
+- Segundo pago externo diferente: excepción financiera separada; no segundo recaudo, invalidación del pago original, bloqueo automático ni devolución automática.
+- Radicado local autoritativo en UAT; autoridad productiva pendiente con Sysman/alcaldía.
+- Representación sintética; legitimidad y suficiencia documental requieren revisión humana; sin verificación jurídica externa.
+- Adaptadores externos simulados; contratos reales pendientes.
+- Stack aprobado: React/Vite/TypeScript, Tailwind/shadcn, Hono/Workers bajo mismo origen, Supabase PostgreSQL/Auth/Storage, Hyperdrive + `pg`, monolito hexagonal, Unit of Work y Outbox transaccional.
+
+## Recursos y aislamiento
+
+Inspeccionar versiones, memoria, disco y procesos antes del runtime. Usar solo una pila local nueva identificada con este repo; nunca conectar migraciones o pruebas a `../Sysman`, `SRC_OWNER`, `DISCOVERY_CATALOG`, al PostgreSQL Homebrew existente ni a servicios cloud. No detener servicios ajenos. La Data API directa queda excluida; el backend usa PostgreSQL y Storage conserva su API con políticas privadas. Registrar recursos observados y revalidar memoria antes de iniciar.
 
 ## Entregables
-Bootstrap, migraciones, configuración segura, fixtures y guía de reset.
 
-## Restricciones
-No borrar servicios/volúmenes; no iniciar DB pesada simultánea; no crear cloud de pago sin permiso.
+- Bootstrap, lockfile, lint/format/CI y configuración Workers/Vite.
+- Migraciones con claves, restricciones, índices, grants y RLS del modelo inicial.
+- Unit of Work con commit/rollback, conexión compartida, claims locales, rol limitado y consultas parametrizadas.
+- Bucket privado y pruebas positivas/negativas de acceso.
+- Fixtures ficticios y mecanismo de reset/recreación documentado.
+- Evidencia reproducible de cada prueba; estados ejecutada, fallida, pendiente o bloqueada.
+- Documentación de limitaciones y decisiones humanas pendientes.
 
-## Criterios de aceptación
-Setup repetible; secretos fuera de Git; RLS y fixtures comprobados.
+## Pruebas obligatorias
 
-## Evidencias
-Versiones, CI, permisos y consultas de fixture.
+FOUNDATION-01 TypeScript; 02 build Vite; 03 Worker Hono local; 04 conexión PostgreSQL real; 05 commit; 06 rollback; 07 aislamiento de dos identidades mediante RLS; 08 no fuga de claims en conexiones reutilizadas; 09 escalamiento de privilegios; 10 API directa protegida/no expuesta; 11 restricción única bajo concurrencia; 12 Storage privado; 13 migraciones y seed reproducibles; 14 secretos ausentes de repo y bundle. Cada prueba requiere resultado ejecutado y evidencia, no solo código.
+
+## Exclusiones
+
+No implementar recorridos Citizen/Officer, webhook de pagos completo, conciliación, Outbox dispatcher, PDF, recursos cloud ni despliegue. No iniciar MISSION_03 sin aprobación explícita.
 
 ## Gate de salida
-Foundation aprobada y permiso de Citizen.
+
+Informar el resultado de todas las pruebas, consumo medido, riesgos y estado del commit. El cierre de MISSION_02 solo habilita revisión del siguiente gate; no se ejecuta MISSION_03 automáticamente.

@@ -2,7 +2,7 @@
 
 ## Estado y autorización
 
-**Completada documentalmente el 2026-12-07.** El usuario autorizó MISSION_01 en el mismo mensaje que aprobó MISSION_00. El alcance no permite implementar ni crear infraestructura. El gate siguiente es revisión del diseño y autorización específica para MISSION_02_FOUNDATION.
+**Completada y aprobada por el usuario el 2026-12-07.** La aprobación de MISSION_02_FOUNDATION está preservada en `docs/source/MISSION_02_APPROVAL_2026-12-07.txt`. No se atribuye aprobación a BA, Sysman ni alcaldía.
 
 ## Objetivo
 
@@ -50,4 +50,4 @@ Diseño, ADR, contrato propuesto, matriz y referencias están en los entregables
 
 ## Gate de salida
 
-**Pendiente de revisión del usuario.** No iniciar MISSION_02_FOUNDATION sin autorización explícita. Antes de UAT/producción también se requiere validación humana de autoridad del radicado, política de discrepancias, representación y contratos de integración reales.
+**Gate cerrado para diseño; MISSION_02 autorizada.** Antes de UAT/producción se requiere validación humana de autoridad del radicado, revisión jurídica, compensaciones y contratos de integración reales.

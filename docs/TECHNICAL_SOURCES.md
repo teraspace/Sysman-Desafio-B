@@ -24,3 +24,17 @@
 - [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) y [buckets privados](https://supabase.com/docs/guides/storage/buckets/fundamentals) — RLS, private URLs, signed URL y límites de revocación/vida.
 - [Pricing Supabase](https://supabase.com/pricing) — valores Free/Pro consultados en la fecha de corte, incluido crédito de compute y cuotas.
 - [Billing y límites](https://supabase.com/docs/guides/platform/billing-on-supabase) — cuotas por organización y cobro por encima de cuota.
+
+## Supabase local y verificación JWT — MISSION_02
+
+**Consultadas:** 2026-12-07 para elegir el entorno y preparar Foundation. Las funciones del runtime nativo y `supabase stack` están en fase experimental; la documentación no prueba su ejecución en este equipo.
+
+- [Local development](https://supabase.com/docs/guides/local-development) — CLI como dependencia de desarrollo, stack local y aislamiento en el host.
+- [Docker and native runtimes](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes) — runtime nativo para Apple Silicon; servicios como procesos locales con datos separados; diferencias y limitaciones.
+- [Running multiple local projects](https://supabase.com/docs/guides/local-development/running-multiple-local-projects) — identidad por raíz/branch/nombre, puertos dinámicos y exclusión de servicios. Comandos experimentales.
+- [Supabase CLI reference](https://supabase.com/docs/reference/cli/global-flags) — `supabase start --exclude`; recomienda 7 GB para todos los servicios habilitados.
+- [Supabase JWTs](https://supabase.com/docs/guides/auth/jwts) — JWKS para claves asimétricas y límites de la verificación de tokens firmados.
+- [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) — `auth.uid()`, `auth.jwt()`, metadatos editables y roles con `BYPASSRLS`.
+- [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/reference/api/) — configuración del Worker a través del plugin Vite.
+- [Vite getting started](https://vite.dev/guide/) — requisito vigente de Node para ejecutar Vite.
+- [shadcn/ui Vite](https://ui.shadcn.com/docs/installation/vite) y [components.json](https://ui.shadcn.com/docs/components-json) — integración con Vite/Tailwind v4 y alias del generador.
