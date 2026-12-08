@@ -1,0 +1,467 @@
+Se aprueba técnicamente MISSION_03_CITIZEN con base en los resultados reportados en MISSION_03_RESULTS.md y los commits 62ff259 y 2a053df.
+
+Se autoriza ejecutar MISSION_04_OFFICER.
+
+## 1. Preservación del trabajo anterior
+
+Reutilizar la infraestructura, arquitectura y componentes existentes.
+
+No rediseñar Foundation ni Citizen salvo que se identifique un defecto concreto y reproducible.
+
+Preservar las evidencias anteriores.
+
+Mantener el umbral preventivo de memoria libre del 25%.
+
+No modificar el desafío A.
+
+No eliminar fixtures, archivos Storage, servicios ni recursos existentes sin autorización.
+
+Aclarar la diferencia entre las 23 tablas reportadas en Foundation y las 19 tablas del checkpoint de Citizen, identificando el alcance de ambos inventarios.
+
+Mantener la exclusión de .dev.vars y secretos de los artefactos compilados.
+
+Registrar los tamaños comprimidos y sin comprimir del Worker y del frontend. No iniciar una optimización general de bundles en esta misión.
+
+## 2. Objetivo
+
+Construir el backoffice municipal y completar el ciclo administrativo de las solicitudes radicadas por los ciudadanos.
+
+Implementar contra las reglas, requisitos, contratos y escenarios Gherkin existentes.
+
+Utilizar persistencia real en PostgreSQL.
+
+No sustituir los casos de uso principales por mocks.
+
+## 3. Identidad y autorización
+
+Reutilizar Supabase Auth y la infraestructura RBAC/RLS existente.
+
+Implementar:
+
+- Acceso del funcionario autenticado.
+- Redirección al backoffice según su rol autorizado.
+- Protección de rutas y endpoints.
+- Restricción al ámbito municipal.
+- Cierre de sesión.
+
+Un ciudadano no puede acceder al backoffice ni ejecutar operaciones reservadas a funcionarios.
+
+No permitir autoasignación del rol OFFICER.
+
+No crear un sistema paralelo de autenticación.
+
+El funcionario se provisiona mediante el mecanismo administrativo autorizado.
+
+## 4. Diseño visual
+
+Mantener coherencia visual con el frontoffice implementado.
+
+Construir una interfaz institucional profesional, responsive y en español.
+
+Incluir:
+
+- Encabezado.
+- Identificación del funcionario.
+- Navegación.
+- Bandeja de solicitudes.
+- Indicadores administrativos.
+- Mensajes de éxito y error.
+- Estados de carga y estados vacíos.
+
+No utilizar estadísticas ficticias directamente en los componentes.
+
+Los indicadores deben derivarse de información persistida y autorizada.
+
+Priorizar funcionalidad, claridad y consistencia visual sobre animaciones o decoraciones.
+
+## 5. Bandeja de trabajo
+
+Implementar un dashboard con indicadores para:
+
+- Radicadas.
+- En revisión.
+- Aprobadas.
+- Rechazadas.
+
+Mostrar un listado paginado de solicitudes.
+
+Contemplar:
+
+- Número de radicado.
+- Fecha de radicación.
+- Identificación del solicitante.
+- Predio.
+- Tipo de modificación.
+- Estado administrativo.
+- Estado financiero.
+- Funcionario responsable, cuando corresponda.
+
+Permitir filtros por estado administrativo y búsqueda por radicado, documento o predio.
+
+Excluir los borradores ciudadanos.
+
+No exponer información fuera del ámbito autorizado.
+
+## 6. Detalle de solicitud
+
+Al abrir una solicitud, el funcionario debe poder consultar:
+
+- Identidad del solicitante.
+- Persona natural o jurídica representada.
+- Relación declarada con el inmueble.
+- Información histórica del predio.
+- Descripción de la intervención.
+- Tipo de modificación.
+- Área existente y área afectada.
+- Afectación de elementos estructurales.
+- Anexos.
+- Declaración de veracidad.
+- Estado administrativo.
+- Obligación y estado financiero.
+- Historial de actuaciones.
+- Referencia del expediente externo, si existe.
+- Estado de sincronización municipal.
+
+Utilizar los snapshots históricos persistidos al radicar.
+
+No sustituir los datos históricos por valores actuales del catálogo.
+
+La consulta de una solicitud no modifica automáticamente su estado.
+
+Mostrar claramente si el predio fue introducido manualmente y requiere verificación.
+
+Los documentos deben visualizarse mediante acceso autorizado al bucket privado y URLs firmadas temporales.
+
+## 7. Máquina de estados administrativa
+
+Implementar casos de uso explícitos:
+
+- StartReview.
+- ApproveApplication.
+- RejectApplication.
+
+Utilizar los estados existentes:
+
+- DRAFT.
+- SUBMITTED.
+- UNDER_REVIEW.
+- APPROVED.
+- REJECTED.
+
+No permitir modificaciones arbitrarias del estado mediante endpoints CRUD genéricos.
+
+### Iniciar revisión
+
+Transición SUBMITTED → UNDER_REVIEW.
+
+Precondiciones:
+
+- Funcionario autorizado.
+- Solicitud radicada.
+- Obligación de pago satisfecha mediante un pago válido.
+- Ausencia de discrepancias financieras que invaliden el pago aplicado.
+
+Una segunda transacción externa diferente no invalida automáticamente un pago válido previamente aplicado.
+
+Registrar review_started_at, funcionario responsable y actuación administrativa.
+
+### Aprobar
+
+Transición UNDER_REVIEW → APPROVED.
+
+Precondiciones:
+
+- Funcionario autorizado.
+- Solicitud en revisión.
+- Pago aplicado válido.
+- Checklist de revisión completado.
+- Verificación del predio manual, cuando corresponda.
+
+Registrar:
+
+- reviewed_at.
+- resolved_at.
+- Funcionario responsable.
+- Observaciones, cuando existan.
+- Actuación administrativa.
+- Notificación al ciudadano.
+- Evento Outbox.
+
+### Rechazar
+
+Transición UNDER_REVIEW → REJECTED.
+
+Precondiciones:
+
+- Funcionario autorizado.
+- Solicitud en revisión.
+- Motivo de rechazo obligatorio.
+
+Registrar:
+
+- reviewed_at.
+- resolved_at.
+- Funcionario responsable.
+- Motivo de rechazo.
+- Actuación administrativa.
+- Notificación al ciudadano.
+- Evento Outbox.
+
+No ejecutar devoluciones financieras automáticas.
+
+## 8. Checklist de revisión
+
+Implementar una ficha de evaluación humana que permita registrar:
+
+- Identificación del solicitante revisada.
+- Relación declarada con el predio revisada.
+- Representación revisada, cuando corresponda.
+- Información del predio revisada.
+- Descripción y alcance de la intervención revisados.
+- Documentos de soporte revisados.
+- Predio identificado manualmente verificado, cuando corresponda.
+
+Distinguir verificaciones obligatorias de aquellas que no aplican.
+
+La aprobación requiere completar satisfactoriamente las verificaciones aplicables.
+
+El rechazo puede efectuarse cuando exista una razón documentada, aunque no se hayan completado satisfactoriamente todas las verificaciones.
+
+No utilizar IA para decidir la aprobación.
+
+No inventar una evaluación estructural ni una validación jurídica real.
+
+Las verificaciones son exclusivamente parte de la simulación funcional.
+
+## 9. Transacciones y concurrencia
+
+Reutilizar Unit of Work.
+
+Cada transición administrativa debe ejecutarse dentro de una transacción PostgreSQL que incluya:
+
+- Verificación de autorización.
+- Protección concurrente de la solicitud.
+- Validación del estado anterior.
+- Verificación de precondiciones aplicables.
+- Actualización del estado.
+- Registro de fechas.
+- Registro de actuación.
+- Notificación.
+- Evento Outbox correspondiente.
+
+Garantizar rollback completo ante errores.
+
+Resolver mediante bloqueo de filas o control optimista de concurrencia, conforme a los ADR existentes.
+
+Revalidar las precondiciones dentro de la transacción.
+
+Definir un orden consistente de adquisición de bloqueos cuando intervengan solicitud y obligación financiera.
+
+Dos funcionarios no pueden aprobar y rechazar simultáneamente la misma solicitud.
+
+Solo una transición terminal puede prevalecer.
+
+La operación concurrente perdedora debe recibir una respuesta de conflicto comprensible.
+
+No duplicar actuaciones, notificaciones ni eventos ante reintentos equivalentes.
+
+No ejecutar llamadas externas dentro de una transacción PostgreSQL abierta.
+
+## 10. Dependencia de MISSION_05_INTEGRATIONS
+
+La pasarela y la conciliación todavía no están implementadas.
+
+Para verificar MISSION_04, utilizar fixtures financieros sintéticos que representen:
+
+- Obligación pendiente.
+- Obligación satisfecha mediante un pago válido.
+- Discrepancia financiera bloqueante.
+- Pago válido acompañado de una segunda transacción externa registrada como excepción.
+
+Los fixtures deben respetar el modelo financiero y sus restricciones.
+
+Prepararlos mediante scripts autorizados de pruebas o seed.
+
+No crear endpoints públicos para confirmar pagos artificialmente.
+
+No agregar botones administrativos para modificar arbitrariamente el estado financiero.
+
+No deshabilitar las validaciones financieras para demostrar el backoffice.
+
+Identificar claramente esta dependencia en la matriz de trazabilidad.
+
+La prueba integral desde la pasarela simulada hasta la aprobación se realizará en MISSION_05 o MISSION_06.
+
+## 11. Actualización del portal ciudadano
+
+Integrar los resultados administrativos con el frontoffice existente.
+
+El ciudadano debe poder consultar:
+
+- Inicio de revisión.
+- Estado actualizado.
+- Fecha de resolución.
+- Aprobación.
+- Rechazo y motivo.
+- Historial de actuaciones autorizado.
+- Notificaciones correspondientes.
+
+No permitir modificaciones de solicitudes radicadas o resueltas.
+
+Permitir iniciar una nueva solicitud independiente después de un rechazo.
+
+Mantener Aprobada y Rechazada como estados terminales.
+
+## 12. Constancias
+
+Si los requisitos prioritarios y sus pruebas están completos, implementar una constancia PDF sencilla para aprobación y rechazo.
+
+Incluir:
+
+- Radicado.
+- Solicitante.
+- Predio.
+- Tipo de trámite.
+- Resultado.
+- Fecha de resolución.
+- Funcionario responsable.
+- Observaciones o motivo de rechazo.
+
+Indicar claramente que es un documento de demostración sin validez jurídica.
+
+La descarga debe respetar la autorización existente.
+
+Verificar compatibilidad de la librería PDF con Cloudflare Workers antes de introducirla.
+
+No incorporar una dependencia pesada ni comprometer el presupuesto de tiempo por esta funcionalidad complementaria.
+
+Si no resulta viable, conservar una vista imprimible y documentar el PDF como pendiente.
+
+## 13. Pruebas obligatorias
+
+Implementar y ejecutar pruebas automatizadas para:
+
+OFFICER-01: funcionario autenticado accede al backoffice.
+
+OFFICER-02: ciudadano no puede acceder al backoffice.
+
+OFFICER-03: ciudadano no puede ejecutar acciones administrativas mediante API.
+
+OFFICER-04: bandeja excluye borradores ciudadanos.
+
+OFFICER-05: filtros y búsqueda devuelven resultados correctos.
+
+OFFICER-06: consulta de solicitud no modifica el estado.
+
+OFFICER-07: funcionario autorizado puede consultar anexos.
+
+OFFICER-08: solicitud sin pago válido no puede entrar en revisión.
+
+OFFICER-09: solicitud con pago válido entra en revisión.
+
+OFFICER-10: discrepancia financiera bloqueante impide iniciar revisión.
+
+OFFICER-11: segunda transacción no invalida automáticamente un pago previamente aplicado.
+
+OFFICER-12: aprobación sin checklist completo es rechazada.
+
+OFFICER-13: predio manual sin verificación no puede aprobarse.
+
+OFFICER-14: aprobación válida registra estado y fechas.
+
+OFFICER-15: rechazo sin motivo es rechazado.
+
+OFFICER-16: rechazo válido registra estado, fechas y motivo.
+
+OFFICER-17: transición inválida o desde estado terminal es rechazada.
+
+OFFICER-18: aprobación y rechazo concurrentes producen una única resolución.
+
+OFFICER-19: rollback provocado no deja actuaciones ni estados parciales.
+
+OFFICER-20: reintentos equivalentes no duplican efectos administrativos.
+
+OFFICER-21: actuación, notificación y Outbox persisten correctamente.
+
+OFFICER-22: ciudadano consulta el resultado de su propia solicitud.
+
+OFFICER-23: ciudadano no consulta resultados ni anexos de terceros.
+
+OFFICER-24: no es posible eludir las reglas mediante acceso directo no autorizado a persistencia.
+
+Ejecutar pruebas unitarias, integración PostgreSQL y Playwright.
+
+Verificar efectos persistidos, no solamente códigos HTTP.
+
+Ejecutar regresiones relevantes de Foundation y Citizen.
+
+Vincular resultados con los escenarios Gherkin existentes.
+
+No reportar como ejecutados escenarios que solamente estén documentados.
+
+## 14. Evidencias visuales
+
+Conservar capturas de:
+
+- Inicio de sesión del funcionario.
+- Dashboard.
+- Bandeja de solicitudes.
+- Filtros.
+- Detalle de solicitud.
+- Visualización de anexos.
+- Checklist de revisión.
+- Solicitud aprobada.
+- Solicitud rechazada.
+- Seguimiento ciudadano después de la resolución.
+
+Probar los recorridos principales mediante Playwright.
+
+Verificar que los artefactos versionados no contienen JWT, contraseñas, claves ni información sensible.
+
+Conservar trazas crudas únicamente en ambientes locales autorizados y excluidos de Git cuando contengan credenciales.
+
+## 15. Control de alcance
+
+No implementar todavía:
+
+- Pasarela de pagos completa.
+- Webhook financiero.
+- Conciliación completa.
+- Despacho Outbox.
+- Integraciones municipales reales.
+- Devoluciones.
+- Recursos cloud.
+- Despliegue público.
+
+No introducir roles adicionales ni ampliar el workflow administrativo sin autorización.
+
+No implementar subsanaciones, apelaciones o reapertura de expedientes.
+
+## 16. Informe de cierre
+
+Presentar:
+
+1. Funcionalidades implementadas.
+2. Endpoints disponibles.
+3. Reglas administrativas verificadas.
+4. Evidencia de autorización.
+5. Evidencia de concurrencia.
+6. Evidencia de atomicidad.
+7. Resultados de pruebas.
+8. Regresiones de Foundation y Citizen.
+9. Capturas.
+10. Dependencias pendientes de MISSION_05.
+11. Tamaños de artefactos y recursos observados.
+12. Riesgos y limitaciones.
+13. Matriz de trazabilidad actualizada.
+14. Estado del repositorio.
+
+Crear MISSION_04_RESULTS.md y actualizar README.
+
+Crear los commits correspondientes.
+
+Detenerse en el gate de MISSION_04_OFFICER.
+
+No iniciar MISSION_05_INTEGRATIONS sin autorización explícita.
+
+No simular aprobación funcional de BA ni aceptación oficial de la alcaldía.
