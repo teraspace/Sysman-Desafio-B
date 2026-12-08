@@ -256,9 +256,10 @@ test("MISSION_04 Officer review, resolutions, and Citizen tracking screenshots",
       await finish.query(
         `INSERT INTO public.payment_transactions
           (obligation_id, provider, external_transaction_id, amount_cop, currency,
-           provider_status, classification, applied_to_obligation, received_at)
+           provider_status, classification, applied_to_obligation, received_at,
+           payment_reference, confirmed_at)
          SELECT obligation.id, 'SYNTHETIC', $2, 50000, 'COP', 'SUCCEEDED',
-           'EXACT_VALID', true, $3
+           'EXACT_VALID', true, $3, obligation.payment_reference, $3
          FROM public.payment_obligations obligation WHERE obligation.application_id=$1`,
         [id, `m04-visual-${id}`, submittedAt],
       );

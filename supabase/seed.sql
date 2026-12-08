@@ -62,12 +62,12 @@ INSERT INTO public.administrative_actions (id, application_id, actor_identity_id
   ('43000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'SUBMIT', 'DRAFT', 'SUBMITTED', '2026-12-07T14:05:00Z'),
   ('43000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'START_REVIEW', 'SUBMITTED', 'UNDER_REVIEW', '2026-12-07T15:00:00Z');
 
-INSERT INTO public.payment_obligations (id, application_id, amount_cop, currency, satisfaction_state, created_at, satisfied_at) VALUES
-  ('50000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', 50000, 'COP', 'SATISFIED', '2026-12-07T14:05:00Z', '2026-12-07T14:30:00Z');
+INSERT INTO public.payment_obligations (id, application_id, amount_cop, currency, satisfaction_state, created_at, satisfied_at, payment_reference) VALUES
+  ('50000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', 50000, 'COP', 'SATISFIED', '2026-12-07T14:05:00Z', '2026-12-07T14:30:00Z', 'PAY-M2-0001');
 
-INSERT INTO public.payment_transactions (id, obligation_id, provider, external_transaction_id, amount_cop, currency, provider_status, classification, applied_to_obligation, received_at) VALUES
-  ('51000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'FAKE_GATEWAY', 'DEMO-TX-001', 50000, 'COP', 'SUCCEEDED', 'EXACT_VALID', true, '2026-12-07T14:30:00Z'),
-  ('51000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000001', 'FAKE_GATEWAY', 'DEMO-TX-002', 50000, 'COP', 'SUCCEEDED', 'DIFFERENT_TRANSACTION', false, '2026-12-07T14:45:00Z');
+INSERT INTO public.payment_transactions (id, obligation_id, provider, external_transaction_id, amount_cop, currency, provider_status, classification, applied_to_obligation, received_at, payment_reference, confirmed_at) VALUES
+  ('51000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'FAKE_GATEWAY', 'DEMO-TX-001', 50000, 'COP', 'SUCCEEDED', 'EXACT_VALID', true, '2026-12-07T14:30:00Z', 'PAY-M2-0001', '2026-12-07T14:30:00Z'),
+  ('51000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000001', 'FAKE_GATEWAY', 'DEMO-TX-002', 50000, 'COP', 'SUCCEEDED', 'DIFFERENT_TRANSACTION', false, '2026-12-07T14:45:00Z', 'PAY-M2-0001', '2026-12-07T14:45:00Z');
 
 INSERT INTO public.provider_events (id, payment_transaction_id, provider, external_event_id, payload_sha256, event_status, received_at) VALUES
   ('52000000-0000-4000-8000-000000000001', '51000000-0000-4000-8000-000000000001', 'FAKE_GATEWAY', 'DEMO-EVENT-001', repeat('b', 64), 'SUCCEEDED', '2026-12-07T14:30:00Z'),

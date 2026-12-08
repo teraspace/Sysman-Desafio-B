@@ -789,7 +789,17 @@ components:
     PaymentObligation:
       type: object
       required:
-        [application_id, local_folio, payment_reference, concept, amount_cop, currency, financial_state, reconciliation_state, sync_state]
+        [
+          application_id,
+          local_folio,
+          payment_reference,
+          concept,
+          amount_cop,
+          currency,
+          financial_state,
+          reconciliation_state,
+          sync_state,
+        ]
       properties:
         application_id: { type: string, format: uuid }
         local_folio: { type: [string, "null"] }
@@ -803,7 +813,17 @@ components:
         external_case_id: { type: [string, "null"] }
     PaymentSimulationResult:
       type: object
-      required: [simulated, outcome, transaction_id, event_id, payment_reference, amount_cop, currency, financial_state]
+      required:
+        [
+          simulated,
+          outcome,
+          transaction_id,
+          event_id,
+          payment_reference,
+          amount_cop,
+          currency,
+          financial_state,
+        ]
       properties:
         simulated: { type: boolean, const: true }
         outcome: { type: string, enum: [accepted, duplicate, financial_exception] }

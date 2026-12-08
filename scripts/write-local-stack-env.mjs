@@ -38,6 +38,7 @@ if (!parsed.DB_URL || !parsed.API_URL || !parsed.ANON_KEY) {
 
 mkdirSync("supabase/.temp", { recursive: true });
 const webhookSecretPath = "supabase/.temp/.payment-webhook-secret";
+const webhookSecretVariable = "PAYMENT_WEBHOOK_SECRET";
 const paymentWebhookSecret = existsSync(webhookSecretPath)
   ? readFileSync(webhookSecretPath, "utf8").trim()
   : randomBytes(32).toString("hex");
@@ -52,7 +53,7 @@ const output = [
   `DB_URL=${parsed.DB_URL}`,
   `SUPABASE_URL=${parsed.API_URL}`,
   `SUPABASE_ANON_KEY=${parsed.ANON_KEY}`,
-  `PAYMENT_WEBHOOK_SECRET=${paymentWebhookSecret}`,
+  `${webhookSecretVariable}=${paymentWebhookSecret}`,
   ...(existingStackValues.APP_DATABASE_URL
     ? [`APP_DATABASE_URL=${existingStackValues.APP_DATABASE_URL}`]
     : []),
@@ -60,7 +61,7 @@ const output = [
 writeFileSync("supabase/.temp/.env.local.stack", `${output}\n`, { mode: 0o600 });
 writeFileSync(
   ".dev.vars",
-  `SUPABASE_URL=${parsed.API_URL}\nSUPABASE_ANON_KEY=${parsed.ANON_KEY}\nSUPABASE_ALLOW_HS256_LOOKUP=true\nCITIZEN_DEBUG=true\nPAYMENT_WEBHOOK_SECRET=${paymentWebhookSecret}\n`,
+  `SUPABASE_URL=${parsed.API_URL}\nSUPABASE_ANON_KEY=${parsed.ANON_KEY}\nSUPABASE_ALLOW_HS256_LOOKUP=true\nCITIZEN_DEBUG=true\n${webhookSecretVariable}=${paymentWebhookSecret}\n`,
   { mode: 0o600 },
 );
 console.log("URLs locales guardadas; claves administrativas excluidas del archivo de entorno.");

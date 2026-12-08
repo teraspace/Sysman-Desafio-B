@@ -50,7 +50,11 @@ export async function createMission05Actor(
       `INSERT INTO public.persons
          (id, person_kind, display_name, created_by_auth_subject)
        VALUES ($1, 'NATURAL', $2, $3)`,
-      [personId, `${role === "OFFICER" ? "Funcionario" : "Ciudadano"} sintético M5`, signup.data.user.id],
+      [
+        personId,
+        `${role === "OFFICER" ? "Funcionario" : "Ciudadano"} sintético M5`,
+        signup.data.user.id,
+      ],
     );
     await connection.query(
       `INSERT INTO public.account_person_authorizations
@@ -98,8 +102,8 @@ export async function createMission05Application(
   const createdAt = new Date();
   const attachmentId = randomUUID();
   const connection = await adminPool.connect();
-  let obligationId = "";
-  let paymentReference = "";
+  let obligationId: string;
+  let paymentReference: string;
   try {
     await connection.query("BEGIN");
     await connection.query(

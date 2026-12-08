@@ -3,7 +3,11 @@ import { Client } from "pg";
 import { citizenApi } from "@/worker/citizen";
 import { officerApi } from "@/worker/officer";
 import { PostgresUnitOfWork } from "@/server/db/unit-of-work";
-import { PaymentWebhookError, processSignedPaymentWebhook, readLimitedBody } from "@/server/integrations/payment-webhook";
+import {
+  PaymentWebhookError,
+  processSignedPaymentWebhook,
+  readLimitedBody,
+} from "@/server/integrations/payment-webhook";
 import type { HyperdriveBinding } from "@/server/db/pool";
 import type { VerifiedIdentity } from "@/security/supabase-jwt";
 
@@ -97,7 +101,10 @@ app.post("/api/v1/webhooks/payments/:provider", async (context) => {
             ? error.table.slice(0, 64)
             : undefined,
         constraint:
-          error && typeof error === "object" && "constraint" in error && typeof error.constraint === "string"
+          error &&
+          typeof error === "object" &&
+          "constraint" in error &&
+          typeof error.constraint === "string"
             ? error.constraint.slice(0, 64)
             : undefined,
         permission_target: permissionTarget,

@@ -21,6 +21,7 @@ type ApiResult = { status: number; body: Record<string, unknown> };
 type ScenarioResult = { id: string; outcome: "PASS" };
 
 const scenarios: ScenarioResult[] = [];
+const webhookSecretVariable = "PAYMENT_WEBHOOK_SECRET";
 let adminPool: ReturnType<typeof createPostgresPool>;
 let appPool: ReturnType<typeof createPostgresPool>;
 let uow: PostgresUnitOfWork;
@@ -249,7 +250,7 @@ beforeAll(async () => {
     SUPABASE_URL: apiUrl,
     SUPABASE_ANON_KEY: anonKey,
     SUPABASE_ALLOW_HS256_LOOKUP: "true",
-    PAYMENT_WEBHOOK_SECRET: webhookSecret,
+    [webhookSecretVariable]: webhookSecret,
   };
   citizen = await createMission05Actor(adminPool, apiUrl, anonKey, "CITIZEN", "citizen");
   citizenTwo = await createMission05Actor(adminPool, apiUrl, anonKey, "CITIZEN", "citizen-two");
@@ -285,10 +286,7 @@ afterAll(async () => {
 describe("MISSION_05 payment gateway and webhook against PostgreSQL", () => {
   it("PAY-01 reads persisted receipt; PAY-02 blocks cross-citizen access", async () => {
     const application = await createMission05Application(adminPool, citizen);
-    const own = await callApi(
-      citizen.token,
-      `/applications/${application.id}/payment-obligation`,
-    );
+    const own = await callApi(citizen.token, `/applications/${application.id}/payment-obligation`);
     expect(own.status).toBe(200);
     expect(own.body).toMatchObject({
       local_folio: application.folio,
@@ -408,11 +406,19 @@ describe("MISSION_05 payment gateway and webhook against PostgreSQL", () => {
     let persisted = await facts(application.id);
     expect(persisted).toMatchObject({ transaction_count: 1, applied_count: 1, event_count: 2 });
 
-    const conflict = { ...secondEvent, event_id: `m05-conflict-event-${randomUUID()}`, amount_cop: 49000 };
+    const conflict = {
+      ...secondEvent,
+      event_id: `m05-conflict-event-${randomUUID()}`,
+      amount_cop: 49000,
+    };
     const conflictResult = await callWebhook(conflict);
     expect(conflictResult.body.outcome).toBe("financial_exception");
     persisted = await facts(application.id);
-    expect(persisted).toMatchObject({ transaction_count: 1, applied_count: 1, applied_amount: 50000 });
+    expect(persisted).toMatchObject({
+      transaction_count: 1,
+      applied_count: 1,
+      applied_amount: 50000,
+    });
     expect(persisted.discrepancy_count).toBe(1);
     const evidence = await adminPool.query(
       `SELECT evidence FROM public.financial_discrepancies discrepancy
@@ -504,7 +510,9 @@ describe("MISSION_05 payment gateway and webhook against PostgreSQL", () => {
       callWebhook(newEvent(application)),
     ]);
     expect(responses.filter((response) => response.body.outcome === "accepted")).toHaveLength(1);
-    expect(responses.filter((response) => response.body.outcome === "financial_exception")).toHaveLength(1);
+    expect(
+      responses.filter((response) => response.body.outcome === "financial_exception"),
+    ).toHaveLength(1);
     const persisted = await facts(application.id);
     expect(persisted).toMatchObject({
       transaction_count: 2,
@@ -585,11 +593,10 @@ describe("MISSION_05 payment gateway and webhook against PostgreSQL", () => {
 
   it("PAY-20 blocks review without payment and PAY-21 allows the existing review command after payment", async () => {
     const blocked = await createMission05Application(adminPool, citizen);
-    const denied = await callApi(
-      officer.token,
-      `/officer/applications/${blocked.id}/review`,
-      { method: "POST", key: randomUUID() },
-    );
+    const denied = await callApi(officer.token, `/officer/applications/${blocked.id}/review`, {
+      method: "POST",
+      key: randomUUID(),
+    });
     expect(denied.status).toBe(422);
     expect(await facts(blocked.id)).toMatchObject({
       satisfaction_state: "OPEN",
@@ -597,14 +604,21 @@ describe("MISSION_05 payment gateway and webhook against PostgreSQL", () => {
     });
 
     const paid = await createMission05Application(adminPool, citizen);
-    expect((await callApi(citizen.token, `/applications/${paid.id}/payments/simulate`, { method: "POST" })).status).toBe(200);
-    const started = await callApi(
-      officer.token,
-      `/officer/applications/${paid.id}/review`,
-      { method: "POST", key: randomUUID() },
-    );
+    expect(
+      (
+        await callApi(citizen.token, `/applications/${paid.id}/payments/simulate`, {
+          method: "POST",
+        })
+      ).status,
+    ).toBe(200);
+    const started = await callApi(officer.token, `/officer/applications/${paid.id}/review`, {
+      method: "POST",
+      key: randomUUID(),
+    });
     expect(started.status).toBe(200);
-    expect((started.body.item as Record<string, unknown>).administrative_state).toBe("UNDER_REVIEW");
+    expect((started.body.item as Record<string, unknown>).administrative_state).toBe(
+      "UNDER_REVIEW",
+    );
     record("PAY-20", "PAY-21");
   });
 
@@ -823,7 +837,10 @@ describe("MISSION_05 Outbox and local simulated adapters against PostgreSQL", ()
           { encoding: "utf8", timeout: 30_000 },
         ),
       ) as { claimed: string[] };
-    const [first, second] = await Promise.all([Promise.resolve().then(invoke), Promise.resolve().then(invoke)]);
+    const [first, second] = await Promise.all([
+      Promise.resolve().then(invoke),
+      Promise.resolve().then(invoke),
+    ]);
     expect(first.claimed).toHaveLength(1);
     expect(second.claimed).toHaveLength(1);
     expect(first.claimed[0]).not.toBe(second.claimed[0]);
@@ -850,7 +867,12 @@ describe("MISSION_05 Outbox and local simulated adapters against PostgreSQL", ()
          AND event.event_type = 'APPLICATION_SUBMITTED'`,
       [application.id],
     );
-    expect(before.rows[0]).toEqual({ outbox_state: "PROCESSING", cases: 1, actions: 1, attempts: 0 });
+    expect(before.rows[0]).toEqual({
+      outbox_state: "PROCESSING",
+      cases: 1,
+      actions: 1,
+      attempts: 0,
+    });
     await adminPool.query(
       `UPDATE public.outbox_events SET lease_expires_at = clock_timestamp() - interval '1 second'
        WHERE application_id = $1 AND event_type = 'APPLICATION_SUBMITTED'`,

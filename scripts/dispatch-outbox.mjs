@@ -351,7 +351,12 @@ export async function dispatchOutboxBatch(pool, options = {}) {
   if (options.claimOnly) {
     return { claimed: claimed.map((event) => event.id), delivered: [], retryable: [], crashed: [] };
   }
-  const summary = { claimed: claimed.map((event) => event.id), delivered: [], retryable: [], crashed: [] };
+  const summary = {
+    claimed: claimed.map((event) => event.id),
+    delivered: [],
+    retryable: [],
+    crashed: [],
+  };
   for (const event of claimed) {
     try {
       const effect =
@@ -365,21 +370,26 @@ export async function dispatchOutboxBatch(pool, options = {}) {
       await recordDelivery(pool, event, effect, null);
       summary.delivered.push(event.id);
     } catch (error) {
-      const permission = error instanceof Error
-        ? error.message.match(/permission denied for (table|sequence|schema) ([a-z0-9_.]+)/i)
-        : null;
-      const invalidInput = error instanceof Error
-        ? error.message.match(/invalid input syntax for type ([a-z ]+)/i)
-        : null;
+      const permission =
+        error instanceof Error
+          ? error.message.match(/permission denied for (table|sequence|schema) ([a-z0-9_.]+)/i)
+          : null;
+      const invalidInput =
+        error instanceof Error
+          ? error.message.match(/invalid input syntax for type ([a-z ]+)/i)
+          : null;
       const code = permission
         ? `permission_denied_${permission[1].toLowerCase()}_${permission[2].replaceAll(".", "_")}`
         : invalidInput
           ? `invalid_input_${invalidInput[1].trim().replaceAll(/\s+/g, "_")}`
-        : error && typeof error === "object" && "code" in error && /^[0-9A-Z]{5}$/.test(String(error.code))
-          ? `sqlstate_${String(error.code).toLowerCase()}`
-          : error instanceof Error && /^[a-z0-9_]{1,64}$/.test(error.message)
-            ? error.message
-            : "integration_error";
+          : error &&
+              typeof error === "object" &&
+              "code" in error &&
+              /^[0-9A-Z]{5}$/.test(String(error.code))
+            ? `sqlstate_${String(error.code).toLowerCase()}`
+            : error instanceof Error && /^[a-z0-9_]{1,64}$/.test(error.message)
+              ? error.message
+              : "integration_error";
       await recordDelivery(pool, event, null, code);
       summary.retryable.push({ id: event.id, code });
     }
@@ -436,7 +446,11 @@ async function main() {
     throw new Error("refusing_nonlocal_or_nonchallenge_b_database");
   }
   const options = parseArguments(process.argv.slice(2));
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 2, connectionTimeoutMillis: 3_000 });
+  const pool = new pg.Pool({
+    connectionString: databaseUrl,
+    max: 2,
+    connectionTimeoutMillis: 3_000,
+  });
   try {
     const summary = await dispatchOutboxBatch(pool, options);
     console.log(JSON.stringify({ target: "local-b-23512", ...summary }));
@@ -447,9 +461,10 @@ async function main() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch((error) => {
-    const code = error instanceof Error && /^[a-z0-9_]{1,64}$/.test(error.message)
-      ? error.message
-      : "dispatch_failed";
+    const code =
+      error instanceof Error && /^[a-z0-9_]{1,64}$/.test(error.message)
+        ? error.message
+        : "dispatch_failed";
     console.error(JSON.stringify({ error: code }));
     process.exitCode = 1;
   });

@@ -328,7 +328,14 @@ async function applyEvent(
     const canonical = existing.rows[0];
     if (!canonical) throw new Error("provider_event_without_transaction");
     if (known.payload_sha256 === payloadDigest) {
-      await recordDelivery(transaction, known.id, deliveryDigest, event, timestamp, "DUPLICATE_EVENT");
+      await recordDelivery(
+        transaction,
+        known.id,
+        deliveryDigest,
+        event,
+        timestamp,
+        "DUPLICATE_EVENT",
+      );
       return { outcome: "duplicate", classification: "DUPLICATE_EVENT" };
     }
     await recordDelivery(
@@ -421,7 +428,9 @@ async function applyEvent(
     | undefined;
 
   if (obligationKey) {
-    const applicationResult = await transaction.query<typeof application extends infer T ? Exclude<T, undefined> : never>(
+    const applicationResult = await transaction.query<
+      typeof application extends infer T ? Exclude<T, undefined> : never
+    >(
       `SELECT id, local_folio, submitted_by_identity_id, administrative_state
        FROM public.applications WHERE id = $1 FOR UPDATE`,
       [obligationKey.application_id],
@@ -494,7 +503,10 @@ async function applyEvent(
   } else if (obligation.satisfaction_state === "SATISFIED") {
     classification = "DIFFERENT_TRANSACTION";
     discrepancyKind = "SECOND_TRANSACTION";
-  } else if (obligation.satisfaction_state === "OPEN" || obligation.satisfaction_state === "EXCEPTION") {
+  } else if (
+    obligation.satisfaction_state === "OPEN" ||
+    obligation.satisfaction_state === "EXCEPTION"
+  ) {
     classification = "EXACT_VALID";
     apply = true;
   } else {
@@ -544,7 +556,14 @@ async function applyEvent(
       event,
       payloadDigest,
     });
-    await recordDelivery(transaction, providerEventId, deliveryDigest, event, timestamp, "SAME_TRANSACTION_NEW_EVENT");
+    await recordDelivery(
+      transaction,
+      providerEventId,
+      deliveryDigest,
+      event,
+      timestamp,
+      "SAME_TRANSACTION_NEW_EVENT",
+    );
     return { outcome: "accepted", classification: "SAME_TRANSACTION_NEW_EVENT" };
   }
 
@@ -626,7 +645,11 @@ async function applyEvent(
          (application_id, recipient_identity_id, notification_type, delivery_state, dedupe_key)
        VALUES ($1, $2, 'PAYMENT_CONFIRMED', 'PENDING', $3)
        ON CONFLICT (dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING`,
-      [application.id, application.submitted_by_identity_id, `PAYMENT:${provider}:${event.transaction_id}`],
+      [
+        application.id,
+        application.submitted_by_identity_id,
+        `PAYMENT:${provider}:${event.transaction_id}`,
+      ],
     );
     await transaction.query(
       `INSERT INTO public.outbox_events
@@ -678,7 +701,8 @@ export async function processSignedPaymentWebhook(input: {
   }
   const signature = input.signature?.match(/^v1=([0-9a-f]{64})$/)?.[1] ?? "";
   const expected = await hmac(input.secret, timestamp, input.rawBody);
-  if (!constantTimeHexEqual(signature, expected)) throw new PaymentWebhookError(401, "unauthorized");
+  if (!constantTimeHexEqual(signature, expected))
+    throw new PaymentWebhookError(401, "unauthorized");
 
   let decoded: unknown;
   try {

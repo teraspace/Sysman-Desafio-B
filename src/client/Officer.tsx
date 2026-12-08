@@ -468,7 +468,10 @@ function OfficerDetail({
               value={application.financial_state ?? application.obligation_state}
             />
             <Field label="Conciliación" value={application.reconciliation_state} />
-            <Field label="Estado Tesorería" value={application.treasury_state ?? "Pendiente de envío"} />
+            <Field
+              label="Estado Tesorería"
+              value={application.treasury_state ?? "Pendiente de envío"}
+            />
             <Field label="Referencia de recaudo" value={application.treasury_reference} />
             <Field label="Sincronización municipal" value={application.sync_state} />
             <Field label="Referencia externa" value={application.external_case_id} />

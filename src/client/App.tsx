@@ -779,8 +779,13 @@ function ApplicationTracking({
 
   useEffect(() => {
     let active = true;
-    void reload()
-      .then(() => undefined)
+    void apiRequest<CitizenTracking>(supabase, `/applications/${applicationId}`)
+      .then((result) => {
+        if (active) {
+          setApplication(result);
+          setError(null);
+        }
+      })
       .catch((reason: unknown) => {
         if (active)
           setError(reason instanceof Error ? reason.message : "No se pudo cargar el seguimiento.");
@@ -788,7 +793,7 @@ function ApplicationTracking({
     return () => {
       active = false;
     };
-  }, [reload]);
+  }, [applicationId, supabase]);
 
   const simulatePayment = async () => {
     setPaymentBusy(true);

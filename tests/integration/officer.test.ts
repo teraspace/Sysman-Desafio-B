@@ -272,9 +272,10 @@ async function createApplication(
         await adminPool.query(
           `INSERT INTO public.payment_transactions
              (id, obligation_id, provider, external_transaction_id, amount_cop, currency,
-              provider_status, classification, applied_to_obligation, received_at)
+              provider_status, classification, applied_to_obligation, received_at,
+              payment_reference, confirmed_at)
            SELECT $1, obligation.id, 'SYNTHETIC', $2, 50000, 'COP', 'SUCCEEDED',
-             'EXACT_VALID', true, $3
+             'EXACT_VALID', true, $3, obligation.payment_reference, $3
            FROM public.payment_obligations obligation WHERE obligation.application_id = $4`,
           [txId, `m4-valid-${suffix}`, now, id],
         );
@@ -283,9 +284,10 @@ async function createApplication(
           await adminPool.query(
             `INSERT INTO public.payment_transactions
                (id, obligation_id, provider, external_transaction_id, amount_cop, currency,
-                provider_status, classification, applied_to_obligation, received_at)
+                provider_status, classification, applied_to_obligation, received_at,
+                payment_reference, confirmed_at)
              SELECT $1, obligation.id, 'SYNTHETIC', $2, 50000, 'COP', 'SUCCEEDED',
-               'DIFFERENT_TRANSACTION', false, $3
+               'DIFFERENT_TRANSACTION', false, $3, obligation.payment_reference, $3
              FROM public.payment_obligations obligation WHERE obligation.application_id = $4`,
             [secondId, `m4-second-${suffix}`, now, id],
           );
@@ -301,9 +303,10 @@ async function createApplication(
           await adminPool.query(
             `INSERT INTO public.payment_transactions
                (id, obligation_id, provider, external_transaction_id, amount_cop, currency,
-                provider_status, classification, applied_to_obligation, received_at)
+                provider_status, classification, applied_to_obligation, received_at,
+                payment_reference, confirmed_at)
              SELECT $1, obligation.id, 'SYNTHETIC', $2, 25000, 'COP', 'SUCCEEDED',
-               'PARTIAL', false, $3
+               'PARTIAL', false, $3, obligation.payment_reference, $3
              FROM public.payment_obligations obligation WHERE obligation.application_id = $4`,
             [partialId, `m4-partial-${suffix}`, now, id],
           );
