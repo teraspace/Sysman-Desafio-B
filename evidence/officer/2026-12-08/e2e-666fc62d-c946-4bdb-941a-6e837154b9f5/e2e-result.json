@@ -1,0 +1,47 @@
+{
+  "mission": "MISSION_04_OFFICER",
+  "result": "PASS",
+  "environment": "Challenge B local Supabase/PostgreSQL at 127.0.0.1:23512; synthetic users and applications",
+  "checks": [
+    "Officer login and role routing",
+    "Dashboard and scoped queue filtering/search",
+    "Application detail is read-only",
+    "Private signed attachment opens",
+    "Review checklist persists",
+    "Approval and rejection persist in PostgreSQL",
+    "Authenticated Officer print views export approval and rejection PDFs",
+    "Citizen sees its own resolved rejection and reason"
+  ],
+  "persisted_resolutions": [
+    {
+      "id": "ccc7836d-8967-4eb7-8d87-3f23218fc57e",
+      "state": "APPROVED",
+      "resolved": true
+    },
+    {
+      "id": "d7e120c3-6584-4cd9-868f-bfd935a21a95",
+      "state": "REJECTED",
+      "resolved": true
+    }
+  ],
+  "screenshots": [
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/01-officer-login.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/02-officer-dashboard.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/03-officer-queue-filtered.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/04-officer-search-result.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/05-officer-application-detail.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/06-officer-private-attachment.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/07-officer-review-checklist.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/08-officer-approved.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/08-approval-certificate-preview.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/09-officer-rejected.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/09-rejection-certificate-preview.png",
+    "evidence/officer/2026-12-08/e2e-666fc62d-c946-4bdb-941a-6e837154b9f5/10-citizen-tracking-rejected.png"
+  ],
+  "pdfs": [
+    "08-approval-certificate.pdf",
+    "09-rejection-certificate.pdf"
+  ],
+  "credentials_or_tokens_recorded": false,
+  "observed_at_utc": "2026-12-08T08:00:21.204Z"
+}

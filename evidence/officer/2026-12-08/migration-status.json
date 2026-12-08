@@ -1,0 +1,24 @@
+{
+  "classification": "observed",
+  "command": "SUPABASE_EXPERIMENTAL_STACK=1 npx supabase migration list --local",
+  "target": "Challenge B local stack at 127.0.0.1:23512",
+  "result": "all listed migrations applied locally",
+  "applied_versions": [
+    "202612070001",
+    "202612070002",
+    "202612070003",
+    "202612070004",
+    "202612070005",
+    "202612070006",
+    "202612080001",
+    "202612080002",
+    "202612080003",
+    "202612080004",
+    "202612080005",
+    "202612080006",
+    "202612080007"
+  ],
+  "public_base_tables": 29,
+  "mission_04_added_tables": ["officer_scope_assignments", "officer_command_requests"],
+  "db_reset_executed": false
+}

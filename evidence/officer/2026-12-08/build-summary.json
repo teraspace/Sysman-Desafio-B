@@ -1,0 +1,26 @@
+{
+  "classification": "observed",
+  "command": "npm run build",
+  "result": "PASS",
+  "artifacts": {
+    "worker_javascript": {
+      "raw_kb": 1212.84,
+      "gzip_kb": 267.74
+    },
+    "client_javascript": {
+      "raw_kb": 694.03,
+      "gzip_kb": 195.79
+    },
+    "client_css": {
+      "raw_kb": 31.74,
+      "gzip_kb": 6.82
+    },
+    "client_javascript_and_css": {
+      "raw_kb": 725.77,
+      "gzip_kb": 202.61
+    }
+  },
+  "vite_chunk_warning_over_500_kb": true,
+  "dev_vars_removed_from_dist": true,
+  "check_secrets_result": "PASS"
+}

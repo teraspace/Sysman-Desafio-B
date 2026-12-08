@@ -1,0 +1,40 @@
+{
+  "mission": "MISSION_04_OFFICER",
+  "result": "PASS",
+  "environment": "Challenge B local Supabase/PostgreSQL at 127.0.0.1:23512; synthetic users and applications",
+  "checks": [
+    "Officer login and role routing",
+    "Dashboard and scoped queue filtering/search",
+    "Application detail is read-only",
+    "Private signed attachment opens",
+    "Review checklist persists",
+    "Approval and rejection persist in PostgreSQL",
+    "Citizen sees its own resolved rejection and reason"
+  ],
+  "persisted_resolutions": [
+    {
+      "id": "a022644a-b8f2-4088-9a41-ad82d085f358",
+      "state": "APPROVED",
+      "resolved": true
+    },
+    {
+      "id": "ddac4dde-1a8c-41f6-9ae6-4653e9204940",
+      "state": "REJECTED",
+      "resolved": true
+    }
+  ],
+  "screenshots": [
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/01-officer-login.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/02-officer-dashboard.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/03-officer-queue-filtered.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/04-officer-search-result.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/05-officer-application-detail.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/06-officer-private-attachment.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/07-officer-review-checklist.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/08-officer-approved.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/09-officer-rejected.png",
+    "evidence/officer/2026-12-08/e2e-5aa3e038-debb-40ec-9882-e640e73bd600/10-citizen-tracking-rejected.png"
+  ],
+  "credentials_or_tokens_recorded": false,
+  "observed_at_utc": "2026-12-08T07:52:46.107Z"
+}

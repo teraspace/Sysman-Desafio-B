@@ -1,0 +1,14 @@
+{
+  "classification": "observed",
+  "command": "npm run test:integration",
+  "target": "Challenge B local PostgreSQL at 127.0.0.1:23512",
+  "result": "PASS",
+  "test_files_passed": 2,
+  "tests_passed": 33,
+  "foundation_regression_tests": 9,
+  "officer_tests": 24,
+  "officer_scenarios": "OFFICER-01..24",
+  "officer_scenario_results": "evidence/officer/2026-12-08/api-tests.json",
+  "observed_at_local": "2026-12-08 02:59 America/Bogota",
+  "fixtures_and_storage_removed": false
+}

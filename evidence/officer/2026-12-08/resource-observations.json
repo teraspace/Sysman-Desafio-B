@@ -1,0 +1,10 @@
+{
+  "classification": "observed",
+  "source": "memory_pressure",
+  "date": "2026-12-08",
+  "free_memory_percent_observed_min": 31,
+  "free_memory_percent_observed_max": 44,
+  "preventive_floor_percent": 25,
+  "test_guard_stopped_a_run": false,
+  "meaning": "selected host readings during local tests and build; not a capacity or per-request benchmark"
+}
