@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Portal municipal ficticio de trámites y pagos
-  version: 0.1.0-proposal
+  version: 0.2.0-prototype
   description: >-
     Contrato propuesto de MISSION_01 para una demo con datos y proveedores ficticios.
     No es API existente de Sysman, Mosquera ni de un proveedor de pagos. Las
@@ -17,6 +17,36 @@ tags:
 security:
   - bearerAuth: []
 paths:
+  /profile:
+    get:
+      tags: [citizen]
+      operationId: getCitizenProfile
+      summary: Consultar personas propias o representadas explícitamente
+      responses:
+        '200':
+          description: Personas autorizadas para la cuenta autenticada.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/CitizenPerson' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [citizen]
+      operationId: registerCitizenProfile
+      summary: Crear perfil natural y, opcionalmente, entidad jurídica sintética
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CitizenProfileInput' }
+      responses:
+        '201': { description: Perfil propio creado; la representación jurídica es sintética. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/InvalidInput' }
   /properties:
     get:
       tags: [citizen]
@@ -85,6 +115,14 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/InvalidInput' }
+  /notifications:
+    get:
+      tags: [citizen]
+      operationId: listCitizenNotifications
+      summary: Consultar notificaciones propias
+      responses:
+        '200': { description: Notificaciones persistidas de la cuenta autenticada. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /applications/{applicationId}:
     parameters:
       - { $ref: '#/components/parameters/ApplicationId' }
@@ -159,10 +197,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [attachment_id, upload_url, expires_at]
+                required: [attachment_id, path, upload_token, expires_at]
                 properties:
                   attachment_id: { type: string, format: uuid }
-                  upload_url: { type: string, format: uri }
+                  path: { type: string }
+                  upload_token: { type: string, description: Token temporal de subida; no registrar ni persistir en cliente. }
                   expires_at: { type: string, format: date-time }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -186,6 +225,22 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '415': { description: Tipo real no admitido. }
+  /applications/{applicationId}/attachments/{attachmentId}:
+    parameters:
+      - { $ref: '#/components/parameters/ApplicationId' }
+      - name: attachmentId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [citizen]
+      operationId: deleteDraftAttachment
+      summary: Retirar anexo de un borrador propio
+      responses:
+        '204': { description: Anexo retirado mientras la solicitud sigue en DRAFT. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /officer/applications:
     get:
       tags: [officer]
@@ -344,6 +399,46 @@ components:
     InvalidInput:
       description: Entrada inválida o regla de dominio no satisfecha.
   schemas:
+    CitizenProfileInput:
+      type: object
+      required: [natural]
+      properties:
+        natural:
+          type: object
+          required: [given_names, family_names, document_type, document_number, email, phone, address]
+          properties:
+            given_names: { type: string, minLength: 1, maxLength: 100 }
+            family_names: { type: string, minLength: 1, maxLength: 100 }
+            document_type: { type: string, enum: [CC, PASSPORT, OTHER] }
+            document_number: { type: string, minLength: 1, maxLength: 40 }
+            email: { type: string, format: email, maxLength: 254 }
+            phone: { type: string, minLength: 1, maxLength: 40 }
+            address: { type: string, minLength: 1, maxLength: 240 }
+        legal:
+          type: object
+          required: [name, nit]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 160 }
+            nit: { type: string, minLength: 1, maxLength: 40 }
+    CitizenPerson:
+      type: object
+      required: [person_id, person_kind, display_name, basis, documents]
+      properties:
+        person_id: { type: string, format: uuid }
+        person_kind: { type: string, enum: [NATURAL, LEGAL] }
+        display_name: { type: string, maxLength: 160 }
+        contact_email: { type: [string, 'null'], format: email }
+        contact_phone: { type: [string, 'null'] }
+        contact_address: { type: [string, 'null'] }
+        basis: { type: string, enum: [SELF, SYNTHETIC_REPRESENTATION] }
+        documents:
+          type: array
+          items:
+            type: object
+            required: [type, number]
+            properties:
+              type: { type: string, enum: [CC, NIT, PASSPORT, OTHER] }
+              number: { type: string, maxLength: 40 }
     PropertySummary:
       type: object
       required: [property_id, address, source, verification_state]
@@ -365,6 +460,7 @@ components:
         other_relation_detail: { type: [string, 'null'], maxLength: 240 }
         manual_property:
           type: [object, 'null']
+          required: [address, identifier_type, identifier_value]
           properties:
             address: { type: string, minLength: 1, maxLength: 180 }
             identifier_type: { type: string, enum: [cadastral_code, registry_number, other] }
@@ -382,6 +478,7 @@ components:
             affects_structure: { type: boolean }
             changes_built_area: { type: boolean }
             justification: { type: string, minLength: 1, maxLength: 2000 }
+        truth_confirmed: { type: boolean, default: false }
     ApplicationSummary:
       type: object
       required: [application_id, administrative_state, obligation_state, reconciliation_state, sync_state, created_at]
@@ -389,7 +486,7 @@ components:
         application_id: { type: string, format: uuid }
         local_folio: { type: [string, 'null'], pattern: '^MOS-[0-9]{4}-[0-9]{6}$' }
         administrative_state: { type: string, enum: [DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED] }
-        obligation_state: { type: string, enum: [OPEN, SATISFIED] }
+        obligation_state: { type: string, enum: [NOT_CREATED, OPEN, SATISFIED] }
         reconciliation_state: { type: string, enum: [NOT_STARTED, PENDING, RECONCILED, EXCEPTION] }
         sync_state: { type: string, enum: [NOT_QUEUED, PENDING, PROCESSING, RETRYABLE, DELIVERED, DEAD_LETTER] }
         created_at: { type: string, format: date-time }

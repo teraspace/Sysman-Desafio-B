@@ -2,12 +2,7 @@ import { createServer, type Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  exportJWK,
-  generateKeyPair,
-  SignJWT,
-  type JWK,
-} from "jose";
+import { exportJWK, generateKeyPair, SignJWT, type JWK } from "jose";
 import { createPostgresPool } from "@/server/db/pool";
 import { PostgresUnitOfWork } from "@/server/db/unit-of-work";
 import { verifySupabaseAccessToken, type VerifiedIdentity } from "@/security/supabase-jwt";
@@ -167,9 +162,7 @@ describe("Foundation PostgreSQL and Storage", () => {
       "20000000-0000-4000-8000-000000000001",
       "20000000-0000-4000-8000-000000000003",
     ]);
-    expect(personRowsB.rows.map((row) => row.id)).toEqual([
-      "20000000-0000-4000-8000-000000000002",
-    ]);
+    expect(personRowsB.rows.map((row) => row.id)).toEqual(["20000000-0000-4000-8000-000000000002"]);
   });
 
   it("FOUNDATION-08 reuses a connection without leaking transaction claims", async () => {
@@ -284,7 +277,40 @@ describe("Foundation PostgreSQL and Storage", () => {
         .sign(new TextEncoder().encode(jwtSecret));
     }
 
-    const key = `${subjectA}/foundation-${randomUUID()}.pdf`;
+    const applicationId = randomUUID();
+    const attachmentId = randomUUID();
+    const storageBody = Buffer.from("%PDF-1.7\n% synthetic storage test\n%%EOF");
+    const ownerFixture = await adminPool.query<{
+      identity_id: string;
+      person_id: string;
+    }>(
+      `SELECT auth_id.id AS identity_id, grant_row.person_id
+       FROM public.auth_identities auth_id
+       JOIN public.account_person_authorizations grant_row
+         ON grant_row.auth_identity_id = auth_id.id
+       WHERE auth_id.auth_subject = $1 AND auth_id.status = 'ACTIVE'
+         AND grant_row.basis = 'SELF' AND grant_row.status = 'ACTIVE'
+       LIMIT 1`,
+      [subjectA],
+    );
+    expect(ownerFixture.rowCount).toBe(1);
+    const fixtureOwner = ownerFixture.rows[0];
+    if (!fixtureOwner) throw new Error("Storage test owner fixture is unavailable.");
+    await adminPool.query(
+      `INSERT INTO public.applications (
+         id, applicant_person_id, submitted_by_identity_id, administrative_state,
+         obligation_state, reconciliation_state
+       ) VALUES ($1, $2, $3, 'DRAFT', 'NOT_CREATED', 'NOT_STARTED')`,
+      [applicationId, fixtureOwner.person_id, fixtureOwner.identity_id],
+    );
+    const key = `${subjectA}/${applicationId}/${attachmentId}.pdf`;
+    await adminPool.query(
+      `INSERT INTO public.attachments (
+         id, application_id, storage_key, size_bytes, media_type,
+         lifecycle_state, upload_state
+       ) VALUES ($1, $2, $3, $4, 'application/pdf', 'DRAFT', 'PENDING_UPLOAD')`,
+      [attachmentId, applicationId, key, storageBody.length],
+    );
     const objectUrl = `${apiUrl}/storage/v1/object/case-attachments/${key}`;
     const headersA = {
       apikey: anonKey,
@@ -294,7 +320,7 @@ describe("Foundation PostgreSQL and Storage", () => {
     const upload = await fetch(objectUrl, {
       method: "POST",
       headers: { ...headersA, "x-upsert": "false" },
-      body: "%PDF-1.7\n% synthetic storage test\n%%EOF",
+      body: storageBody,
     });
     expect(upload.status).toBeLessThan(300);
     assertMemoryHeadroom();
@@ -327,7 +353,10 @@ describe("Foundation PostgreSQL and Storage", () => {
       signedUrl.pathname = `/storage/v1${signedUrl.pathname.startsWith("/") ? "" : "/"}${signedUrl.pathname}`;
     }
     const signedRead = await fetch(signedUrl, { headers: { apikey: anonKey } });
-    expect(signedRead.status, `Storage returned ${signedRead.status} for ${signedUrl.pathname}`).toBe(200);
+    expect(
+      signedRead.status,
+      `Storage returned ${signedRead.status} for ${signedUrl.pathname}`,
+    ).toBe(200);
     assertMemoryHeadroom();
   });
 });

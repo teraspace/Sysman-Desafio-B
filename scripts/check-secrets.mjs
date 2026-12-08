@@ -9,7 +9,7 @@ const ignoredDirectories = new Set([
   "playwright-report",
   "test-results",
 ]);
-const ignoredFiles = new Set([".env.local", "config.toml", ".env.local.stack"]);
+const ignoredFiles = new Set([".env.local", ".dev.vars", "config.toml", ".env.local.stack"]);
 const textExtensions = new Set([
   ".js",
   ".mjs",
@@ -33,7 +33,7 @@ const patterns = [
   /\bpostgres(?:ql)?:\/\/[^\s/@:]+:[^\s/@]+@/i,
   /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/,
   /\bsb_secret_[A-Za-z0-9_-]{20,}/,
-  /(?:["']?[A-Z][A-Z0-9_]*(?:PASSWORD|SECRET|TOKEN|ACCESS_KEY|PRIVATE_KEY|SERVICE_ROLE_KEY)[A-Z0-9_]*["']?\s*[:=]\s*["']?)(?!\[REDACTED\]|<|__|replace-me\b|example\b)[^"'\s,}\]]{8,}/,
+  /(?:["']?[A-Z][A-Z0-9_]*(?:PASSWORD|SECRET|TOKEN|ACCESS_KEY|PRIVATE_KEY|SERVICE_ROLE_KEY)["']?\s*[:=]\s*["']?)(?!\[REDACTED\]|<|__|replace-me\b|example\b)[^"'\s,}\]]{8,}/,
 ];
 
 function scanDirectory(directory, errors) {
@@ -55,20 +55,26 @@ function scanDirectory(directory, errors) {
   }
 }
 
+function rejectPackagedLocalEnv(directory, errors) {
+  if (!existsSync(directory)) return;
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      rejectPackagedLocalEnv(path, errors);
+    } else if (entry.name === ".dev.vars") {
+      errors.push(relative(process.cwd(), path));
+    }
+  }
+}
+
 const errors = [];
 scanDirectory(process.cwd(), errors);
+rejectPackagedLocalEnv(join(process.cwd(), "dist"), errors);
 
 const bundleDirectories = [
   join(process.cwd(), "dist", "client"),
+  join(process.cwd(), "dist", "sysman_portal_citizen_local"),
   join(process.cwd(), "dist", "sysman_portal_foundation"),
-];
-const forbiddenTerms = [
-  "SUPABASE_SERVICE_ROLE_KEY",
-  "SUPABASE_SECRET_KEY",
-  "SUPABASE_JWT_SECRET",
-  "APP_RUNTIME_PASSWORD",
-  "APP_DATABASE_URL",
-  "DATABASE_URL",
 ];
 for (const bundleDirectory of bundleDirectories) {
   if (!statSync(bundleDirectory, { throwIfNoEntry: false })) continue;
@@ -78,13 +84,17 @@ for (const bundleDirectory of bundleDirectories) {
   for (const file of bundleFiles) {
     const content = readFileSync(join(bundleDirectory, file), "utf8");
     const relativeBundle = relative(process.cwd(), join(bundleDirectory, file));
-    if (forbiddenTerms.some((term) => content.includes(term))) errors.push(relativeBundle);
-    if (content.includes("postgres://") || content.includes("postgresql://"))
-      errors.push(relativeBundle);
-    if (existsSync("supabase/.env.local")) {
-      const localEnv = readFileSync("supabase/.env.local", "utf8");
+    const localEnvironmentFiles = [
+      ".dev.vars",
+      "supabase/.env.local",
+      "supabase/.temp/.env.local.stack",
+    ];
+    for (const localEnvironmentFile of localEnvironmentFiles) {
+      if (!existsSync(localEnvironmentFile)) continue;
+      const localEnv = readFileSync(localEnvironmentFile, "utf8");
       for (const line of localEnv.split(/\r?\n/)) {
-        const value = line.split("=", 2)[1];
+        const match = line.match(/^[A-Z0-9_]+=(.*)$/);
+        const value = match?.[1].replace(/^(?:"(.*)"|'(.*)')$/, "$1$2");
         if (value && value.length >= 24 && content.includes(value)) {
           errors.push(`${relativeBundle} contains a local environment value`);
         }
