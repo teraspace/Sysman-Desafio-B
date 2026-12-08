@@ -1,7 +1,7 @@
 # Instrucciones permanentes
 
 - Este repo es solo Desafío B. Mantener `../Sysman` (Desafío A) intacto; no copiar destructivamente bases, volúmenes, código, credenciales o evidencia.
-- Ejecutar una misión a la vez y en orden. MISSION_00 fue aprobada funcionalmente por el usuario el 2026-12-07, condicionada a incorporar siete decisiones en la documentación. MISSION_01_ARCHITECTURE fue aprobada y MISSION_02_FOUNDATION está autorizada mediante `docs/source/MISSION_02_APPROVAL_2026-12-07.txt`. MISSION_03 y siguientes no están autorizadas.
+- Ejecutar una misión a la vez y en orden. MISSION_00 fue aprobada funcionalmente por el usuario el 2026-12-07, condicionada a incorporar siete decisiones en la documentación. MISSION_01_ARCHITECTURE fue aprobada; MISSION_02_FOUNDATION se cerró experimentalmente y el usuario autorizó MISSION_03_CITIZEN el 2026-12-07 mediante `docs/source/MISSION_03_APPROVAL_2026-12-07.txt`. MISSION_04 y siguientes no están autorizadas.
 - La aprobación directa del usuario no equivale a aprobación de BA, Sysman ni de la alcaldía. No simular ninguna de ellas.
 - Aplicar SDD/BDD/TDD cuando haya implementación. Clasificar afirmaciones como requisito, observación reportada, supuesto, propuesta, pendiente, observado en ejecución o no verificado.
 - Las capturas de Simona se describen en el prompt; no afirmar inspección visual independiente.

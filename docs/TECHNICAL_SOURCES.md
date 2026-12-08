@@ -34,6 +34,12 @@
 - [Running multiple local projects](https://supabase.com/docs/guides/local-development/running-multiple-local-projects) — identidad por raíz/branch/nombre, puertos dinámicos y exclusión de servicios. Comandos experimentales.
 - [Supabase CLI reference](https://supabase.com/docs/reference/cli/global-flags) — `supabase start --exclude`; recomienda 7 GB para todos los servicios habilitados.
 - [Supabase JWTs](https://supabase.com/docs/guides/auth/jwts) — JWKS para claves asimétricas y límites de la verificación de tokens firmados.
+- [Supabase signing keys](https://supabase.com/docs/guides/auth/signing-keys) — diferencia entre claves legacy simétricas y claves asimétricas; JWKS publica las claves asimétricas.
+- [Pruebas locales de Auth](https://supabase.com/docs/guides/auth/testing-auth-flows) — configuración y limitaciones del correo local/autoconfirmación.
+- [Registro con supabase-js](https://supabase.com/docs/reference/javascript/auth-signup) — flujo cliente de alta en Supabase Auth.
+- [Configuración local de Supabase](https://supabase.com/docs/guides/local-development/cli/config) — opciones locales de Auth, signup y correo.
+- [Carga estándar de Storage](https://supabase.com/docs/guides/storage/uploads/standard-uploads) — subida y restricciones del bucket.
+- [Crear URL firmada de carga](https://supabase.com/docs/reference/javascript/file-buckets-createsigneduploadurl) — emisión de URL temporal para upload.
 - [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) — `auth.uid()`, `auth.jwt()`, metadatos editables y roles con `BYPASSRLS`.
 - [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/reference/api/) — configuración del Worker a través del plugin Vite.
 - [Vite getting started](https://vite.dev/guide/) — requisito vigente de Node para ejecutar Vite.

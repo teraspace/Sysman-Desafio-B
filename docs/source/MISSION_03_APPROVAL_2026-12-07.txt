@@ -1,0 +1,352 @@
+Se aprueba MISSION_02_FOUNDATION con base en las evidencias reportadas en FOUNDATION_RESULTS.md y run-04.
+
+Se autoriza ejecutar MISSION_03_CITIZEN.
+
+## 1. Preservación de la infraestructura
+
+Utilizar la infraestructura existente del commit 525292d.
+
+No rediseñar componentes que ya fueron verificados, salvo que se identifique un defecto concreto y reproducible.
+
+Preservar las evidencias de las corridas anteriores.
+
+Mantener documentadas las siguientes limitaciones:
+
+- Runtime nativo local de Supabase experimental.
+- Validación cloud de Hyperdrive pendiente.
+- Limpieza física de blobs de Storage no verificada.
+
+Reutilizar el ambiente local autorizado.
+
+Mantener el umbral preventivo de memoria libre del 25%.
+
+No modificar el desafío A ni eliminar datos o recursos existentes.
+
+## 2. Objetivo de la misión
+
+Construir un recorrido vertical funcional para el ciudadano, desde su registro hasta la consulta de una solicitud radicada.
+
+Implementar contra los requisitos, reglas de negocio, contratos OpenAPI y escenarios Gherkin aprobados.
+
+No sustituir la persistencia real por mocks en los recorridos principales.
+
+Los sistemas municipales externos sí continuarán siendo simulados.
+
+## 3. Diseño visual y experiencia de usuario
+
+Construir una interfaz institucional moderna, profesional, sobria y responsive.
+
+Utilizar:
+
+- React.
+- Vite.
+- TypeScript.
+- Tailwind CSS.
+- shadcn/ui.
+- React Hook Form.
+- Zod.
+
+Idioma de la interfaz: español.
+
+Priorizar:
+
+- Claridad.
+- Accesibilidad.
+- Navegación sencilla.
+- Formularios utilizables desde dispositivos móviles.
+- Mensajes de error comprensibles.
+- Estados de carga.
+- Estados vacíos.
+- Confirmaciones de operaciones.
+- Prevención de envíos duplicados.
+
+La interfaz debe parecer un portal municipal coherente, no un conjunto de componentes de demostración desconectados.
+
+Utilizar las convenciones funcionales observadas en Simona, sin copiar su identidad visual.
+
+Mostrar permanentemente que se trata de un prototipo con datos ficticios.
+
+No utilizar escudos oficiales ni afirmar que es un servicio real de Mosquera.
+
+## 4. Autenticación y registro
+
+Implementar:
+
+- Pantalla de inicio de sesión.
+- Registro de persona natural.
+- Registro de persona jurídica mediante representante.
+- Confirmación de correo según las capacidades del ambiente.
+- Cierre de sesión.
+- Protección de rutas.
+- Recuperación de contraseña cuando sea viable con la infraestructura existente.
+
+La representación jurídica será exclusivamente sintética.
+
+No conceder autorización sobre una persona jurídica simplemente porque el usuario conoce su NIT.
+
+No permitir que un ciudadano seleccione o se asigne el rol OFFICER.
+
+Integrar Supabase Auth y las políticas de autorización ya verificadas.
+
+No inventar un sistema paralelo de autenticación.
+
+## 5. Dashboard ciudadano
+
+Construir una pantalla principal que permita:
+
+- Iniciar una nueva solicitud.
+- Consultar solicitudes existentes.
+- Continuar borradores.
+- Consultar el número de radicado.
+- Visualizar el estado administrativo.
+- Visualizar el estado financiero.
+- Consultar notificaciones existentes.
+
+Mostrar exclusivamente solicitudes autorizadas para la cuenta autenticada.
+
+## 6. Wizard de radicación
+
+Implementar cuatro pasos.
+
+### Paso 1: Identificación del predio
+
+Permitir:
+
+- Búsqueda por CC o NIT autorizado.
+- Búsqueda por ficha catastral.
+- Búsqueda por matrícula inmobiliaria.
+- Visualización de resultados.
+- Selección de predio.
+- Identificación manual alternativa.
+- Declaración de relación con el inmueble.
+
+Validar ficha catastral de exactamente 25 dígitos para esta simulación.
+
+Conservar ceros iniciales.
+
+Mostrar información relevante del inmueble sin exponer datos personales de terceros.
+
+La identificación manual debe quedar pendiente de verificación y no modificar el catálogo oficial simulado.
+
+### Paso 2: Modificación solicitada
+
+Implementar los campos establecidos en BUSINESS_RULES.md y REQUIREMENTS.md.
+
+Contemplar:
+
+- Tipo de inmueble.
+- Uso actual.
+- Tipo de intervención.
+- Descripción.
+- Área existente.
+- Área a intervenir.
+- Afectación de elementos estructurales.
+- Modificación del área construida.
+- Justificación.
+
+Aplicar validaciones deterministas en frontend y backend.
+
+No introducir requisitos legales adicionales que no hayan sido aprobados.
+
+### Paso 3: Documentos de soporte
+
+Permitir cargar archivos JPG, PNG y PDF.
+
+Restricciones:
+
+- Mínimo un archivo para radicar.
+- Máximo cinco archivos.
+- Máximo 5 MB por archivo.
+- Validación del contenido real del archivo.
+- Persistencia en bucket privado.
+- Vista previa de imágenes.
+- Consulta autorizada.
+- Eliminación únicamente mientras sea borrador.
+
+Garantizar que la metadata del anexo corresponda a un objeto efectivamente almacenado y validado.
+
+Evitar condiciones de carrera entre eliminación de anexos y radicación.
+
+Documentar el tratamiento de operaciones parciales entre Storage y PostgreSQL, así como la recuperación de archivos huérfanos.
+
+No afirmar que Storage y PostgreSQL comparten una transacción ACID.
+
+### Paso 4: Confirmación
+
+Mostrar un resumen completo.
+
+Solicitar declaración de veracidad.
+
+Permitir regresar a pasos anteriores.
+
+Permitir guardar y continuar borradores.
+
+Enviar la solicitud mediante un caso de uso explícito de radicación.
+
+## 7. Caso de uso de radicación
+
+Implementar mediante el Unit of Work existente.
+
+Dentro de una única transacción PostgreSQL:
+
+- Verificar identidad y autorización.
+- Bloquear o proteger concurrentemente la solicitud.
+- Verificar estado DRAFT.
+- Validar requisitos obligatorios.
+- Verificar anexos válidos y persistidos.
+- Preservar snapshot del solicitante y predio.
+- Generar radicado único.
+- Cambiar estado a SUBMITTED.
+- Registrar actuación inicial.
+- Generar obligación ficticia de 50.000 COP.
+- Registrar notificación de radicación.
+- Persistir evento Outbox para integración municipal.
+
+Garantizar atomicidad.
+
+Si la operación falla, no debe quedar una solicitud parcialmente radicada.
+
+La repetición concurrente de la misma operación no debe generar dos radicados, dos obligaciones ni dos actuaciones iniciales.
+
+Utilizar las restricciones de PostgreSQL y mecanismos de idempotencia aprobados.
+
+No realizar llamadas externas dentro de la transacción.
+
+La entrega efectiva del evento Outbox corresponde a MISSION_05_INTEGRATIONS.
+
+## 8. Confirmación visual de radicación
+
+Después de radicar exitosamente, mostrar:
+
+- Mensaje de radicación exitosa.
+- Número de radicado.
+- Fecha de radicación.
+- Información resumida del trámite.
+- Estado Radicada.
+- Referencia de pago.
+- Concepto del cobro.
+- Importe de 50.000 COP.
+- Estado pendiente de pago.
+- Enlace para consultar la solicitud.
+
+No simular una confirmación financiera exitosa.
+
+La pasarela, el webhook y la conciliación se implementarán en MISSION_05.
+
+Si existe un botón de pago todavía no funcional, identificar claramente su condición de funcionalidad pendiente o no mostrarlo hasta la siguiente misión.
+
+## 9. Seguimiento
+
+Construir la vista de detalle de solicitud.
+
+Mostrar:
+
+- Identificación del trámite.
+- Predio.
+- Datos de la modificación.
+- Anexos autorizados.
+- Radicado.
+- Estado administrativo.
+- Estado financiero.
+- Historial de actuaciones visibles.
+- Notificaciones asociadas.
+
+Los datos radicados serán inmutables.
+
+No permitir editar ni eliminar solicitudes radicadas mediante la interfaz ni mediante llamadas directas a la API.
+
+## 10. Pruebas obligatorias
+
+Implementar y ejecutar los escenarios prioritarios relacionados con:
+
+- Registro de persona natural.
+- Registro de persona jurídica.
+- Inicio y cierre de sesión.
+- Acceso sin autenticación.
+- Búsqueda de predios.
+- Ficha catastral inválida.
+- Identificación manual.
+- Creación de borrador.
+- Recuperación de borrador.
+- Carga de archivos válidos.
+- Rechazo de archivos inválidos.
+- Rechazo de radicación sin anexos.
+- Radicación exitosa.
+- Doble radicación concurrente.
+- Rollback ante fallo provocado.
+- Acceso indebido a solicitudes ajenas.
+- Acceso indebido a anexos.
+- Modificación posterior a la radicación.
+- Generación única de obligación.
+- Persistencia de actuación y evento Outbox.
+
+Utilizar Vitest, pruebas de integración con PostgreSQL y Playwright.
+
+Verificar los efectos persistidos, no solamente las respuestas HTTP.
+
+Ejecutar pruebas sobre datos sintéticos aislados e identificables por corrida.
+
+No eliminar indiscriminadamente archivos o registros de pruebas anteriores.
+
+Ejecutar nuevamente las pruebas de regresión relevantes de MISSION_02.
+
+## 11. Evidencias visuales
+
+Conservar capturas generadas mediante Playwright de:
+
+- Inicio de sesión.
+- Registro.
+- Dashboard ciudadano.
+- Búsqueda y selección de predio.
+- Formulario de modificación.
+- Carga de anexos.
+- Confirmación de radicación.
+- Detalle de solicitud radicada.
+- Visualización de obligación de pago.
+- Vista móvil.
+
+No sustituir las pruebas funcionales por capturas.
+
+No inventar resultados de ejecución.
+
+## 12. Control de alcance
+
+Esta misión no incluye:
+
+- Backoffice funcional.
+- Aprobación o rechazo por funcionarios.
+- Webhook completo de pagos.
+- Conciliación financiera.
+- Despacho de eventos Outbox.
+- Integraciones municipales reales.
+- Despliegue público.
+- Recursos cloud de pago.
+
+No incorporar funcionalidades que no estén contempladas en la especificación aprobada.
+
+Priorizar el recorrido obligatorio sobre mejoras cosméticas.
+
+## 13. Informe de salida
+
+Al finalizar presentar:
+
+1. Recorridos implementados.
+2. Pantallas disponibles.
+3. Endpoints implementados.
+4. Reglas de negocio verificadas.
+5. Evidencias de radicación atómica.
+6. Evidencias de idempotencia concurrente.
+7. Resultados de pruebas unitarias, integración y Playwright.
+8. Resultados de regresión de Foundation.
+9. Capturas de pantalla.
+10. Consumo de recursos.
+11. Riesgos y limitaciones.
+12. Funcionalidades pendientes.
+13. Matriz de trazabilidad actualizada.
+14. Estado del repositorio.
+
+Crear el commit correspondiente.
+
+Detenerse en el gate de MISSION_03_CITIZEN.
+
+No iniciar MISSION_04_OFFICER sin autorización explícita.
