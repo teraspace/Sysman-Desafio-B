@@ -1,0 +1,618 @@
+# Autorización de MISSION_05_INTEGRATIONS
+
+Se aprueba técnicamente MISSION_04_OFFICER con base en los resultados reportados en MISSION_04_RESULTS.md y los commits e9d2cc4, 92ac626 y c29ca0a.
+
+Se autoriza ejecutar MISSION_05_INTEGRATIONS.
+
+## 1. Preservación del trabajo anterior
+
+Reutilizar la arquitectura, infraestructura, frontend, backend, Unit of Work y modelo de persistencia existentes.
+
+No rediseñar Foundation, Citizen ni Officer salvo que se identifique un defecto concreto y reproducible.
+
+Preservar las evidencias, constancias PDF, fixtures y objetos Storage existentes.
+
+No ejecutar db:reset ni operaciones destructivas sobre la pila existente.
+
+No modificar el desafío A.
+
+Mantener el umbral preventivo de memoria libre del 25%.
+
+Mantener documentadas las limitaciones existentes:
+
+- Runtime nativo local de Supabase experimental.
+- Hyperdrive remoto pendiente de verificación.
+- Limpieza física de blobs pendiente.
+- Regresión completa de Citizen pendiente.
+- Advertencia de tamaño del bundle.
+- Ausencia de aprobación funcional externa.
+
+## 2. Objetivo
+
+Completar las integraciones administrativas y financieras simuladas del portal municipal.
+
+Al finalizar debe ser posible ejecutar un recorrido completo:
+
+1. Ciudadano inicia sesión.
+2. Identifica el predio.
+3. Diligencia la solicitud.
+4. Adjunta documentos.
+5. Radica.
+6. Obtiene una obligación de pago.
+7. Realiza un pago simulado.
+8. El backend recibe y valida la confirmación.
+9. Se registra un único pago aplicado.
+10. Se sincroniza el expediente municipal simulado.
+11. El funcionario inicia revisión.
+12. El funcionario aprueba o rechaza.
+13. El ciudadano consulta la resolución y descarga su constancia.
+
+El recorrido integral debe utilizar las interfaces y casos de uso implementados, sin modificar directamente el estado financiero de la solicitud mediante SQL para habilitar la revisión.
+
+Los fixtures financieros de MISSION_04 pueden conservarse para pruebas aisladas, pero no constituyen evidencia de este recorrido integral.
+
+## 3. Recibo y obligación de pago
+
+Reutilizar la obligación generada durante la radicación.
+
+Mostrar:
+
+- Radicado.
+- Referencia de pago.
+- Identificación del trámite.
+- Concepto.
+- Importe.
+- Moneda.
+- Estado financiero.
+
+Mantener la tarifa ficticia de 50.000 COP correspondiente a una tasa de estudio.
+
+No introducir liquidaciones tributarias, descuentos, intereses, impuestos ni tarifas adicionales.
+
+La referencia y el importe deben obtenerse desde persistencia autorizada, no desde valores arbitrarios suministrados por el navegador.
+
+## 4. Pasarela de pagos simulada
+
+Implementar PaymentGatewayPort y su adaptador simulado.
+
+Crear una experiencia sencilla que permita al ciudadano realizar un pago ficticio.
+
+Mostrar claramente que no existe movimiento de dinero real.
+
+No solicitar números de tarjetas, cuentas bancarias, credenciales financieras ni datos sensibles.
+
+La simulación debe:
+
+- Validar que la obligación pertenece al ciudadano autorizado.
+- Obtener el importe desde el backend.
+- Generar una referencia externa de transacción.
+- Generar un evento de confirmación.
+- Entregar la confirmación mediante el contrato de webhook establecido.
+- Mostrar el resultado del pago al ciudadano.
+
+El frontend no puede marcar una obligación como pagada.
+
+No exponer secretos de firma ni permitir al navegador construir confirmaciones autenticadas arbitrarias.
+
+La identidad técnica del simulador debe permanecer separada de las identidades humanas.
+
+## 5. Webhook financiero
+
+Implementar el endpoint conforme a OpenAPI y a las decisiones arquitectónicas existentes.
+
+Contemplar:
+
+- Identificador de proveedor.
+- Identificador de evento.
+- Identificador externo de transacción.
+- Referencia de obligación.
+- Importe.
+- Moneda.
+- Estado del pago.
+- Fecha de confirmación.
+
+Autenticar el webhook mediante HMAC u otro mecanismo previamente aprobado.
+
+Si se utiliza HMAC:
+
+- Firmar el cuerpo original de la petición.
+- Validar la firma antes de procesar el contenido.
+- Utilizar comparación segura de firmas.
+- Contemplar timestamp firmado y política de tolerancia temporal.
+- Distinguir intentos de replay de reintentos legítimos del proveedor.
+- Mantener el secreto exclusivamente en el backend.
+
+No registrar secretos, firmas reutilizables ni tokens en evidencias públicas.
+
+Rechazar confirmaciones no autenticadas.
+
+Validar estrictamente el esquema del evento.
+
+## 6. Idempotencia financiera
+
+Implementar idempotencia utilizando PostgreSQL, restricciones únicas y transacciones reales.
+
+Distinguir cuatro situaciones:
+
+### Caso A: mismo evento repetido
+
+El proveedor reenvía un evento previamente procesado.
+
+Resultado:
+
+- No se crea otra transacción financiera.
+- No se aplica otro recaudo.
+- No se generan notificaciones ni eventos de integración duplicados.
+- Se devuelve una respuesta compatible con un reintento exitoso.
+
+### Caso B: eventos diferentes para la misma transacción
+
+Dos eventos legítimos tienen identificadores diferentes, pero corresponden a la misma transacción externa.
+
+Resultado:
+
+- Preservar la trazabilidad de los eventos.
+- Mantener una única transacción financiera.
+- Aplicar el pago una sola vez.
+
+### Caso C: misma transacción con datos incompatibles
+
+Se recibe un identificador de transacción existente con importe, moneda o referencia incompatible.
+
+Resultado:
+
+- No sobrescribir la información financiera original.
+- Registrar una discrepancia.
+- Preservar evidencia del evento conflictivo.
+- No aplicar un nuevo recaudo.
+
+### Caso D: segunda transacción externa diferente
+
+Una obligación ya satisfecha recibe otra transacción externa realmente diferente.
+
+Resultado:
+
+- Registrar la transacción adicional.
+- Registrar una excepción financiera.
+- No aplicar nuevamente el importe a la obligación.
+- No invalidar automáticamente el pago válido original.
+- No bloquear automáticamente la revisión administrativa.
+- No ejecutar devoluciones automáticas.
+
+Considerar claves únicas compuestas por proveedor e identificadores externos.
+
+No depender exclusivamente de una consulta previa seguida de INSERT sin protección transaccional.
+
+## 7. Atomicidad financiera
+
+Utilizar el Unit of Work existente.
+
+La aplicación de un pago válido debe garantizar consistencia entre:
+
+- Evento financiero recibido.
+- Transacción externa.
+- Obligación.
+- Importe aplicado.
+- Estado financiero.
+- Registro de conciliación básica.
+- Notificación.
+- Evento Outbox.
+
+Definir qué registros deben confirmarse juntos y cómo se conservan las evidencias de errores o discrepancias sin producir efectos parciales.
+
+Revalidar las precondiciones dentro de la transacción.
+
+Mantener un orden de adquisición de bloqueos compatible con MISSION_04 para evitar deadlocks entre revisión administrativa y procesamiento financiero.
+
+No realizar llamadas externas dentro de una transacción PostgreSQL abierta.
+
+Un fallo provocado durante el procesamiento debe permitir demostrar rollback del efecto financiero y recuperación mediante un reintento seguro.
+
+## 8. Conciliación
+
+Separar explícitamente:
+
+- Confirmación recibida de la pasarela.
+- Correspondencia del pago con la obligación.
+- Aplicación financiera del pago.
+- Conciliación o confirmación de registro por Tesorería.
+
+Validar:
+
+- Referencia.
+- Importe exacto.
+- Moneda.
+- Estado externo.
+- Identidad del proveedor.
+- Correspondencia con la obligación.
+
+No utilizar números de punto flotante para representar importes monetarios.
+
+### Discrepancias
+
+Contemplar:
+
+- Referencia desconocida.
+- Importe inferior.
+- Importe superior.
+- Moneda incorrecta.
+- Datos incompatibles de una transacción existente.
+- Segunda transacción para una obligación satisfecha.
+
+Registrar las discrepancias de manera auditable.
+
+Un pago parcial o superior no satisface por sí mismo la obligación de 50.000 COP.
+
+Una caída de Tesorería no invalida un pago correctamente confirmado y aplicado.
+
+Documentar cómo un responsable financiero investigaría y resolvería las excepciones.
+
+No incorporar un rol administrativo con capacidad de alterar arbitrariamente estados financieros.
+
+## 9. TreasuryPort
+
+Implementar un adaptador simulado de Tesorería.
+
+Debe permitir:
+
+- Recibir el registro del recaudo.
+- Identificar la obligación y transacción.
+- Registrar una referencia externa de recaudo.
+- Responder de manera idempotente.
+- Simular disponibilidad y fallos temporales para pruebas.
+- Confirmar la conciliación simulada.
+
+El mismo evento reenviado no debe generar un segundo recaudo en Tesorería.
+
+Distinguir la conciliación simulada de una conciliación bancaria real.
+
+No afirmar que se verificaron movimientos bancarios efectivos.
+
+## 10. MunicipalCasePort
+
+Implementar el adaptador simulado de expediente municipal.
+
+Al procesar el evento de radicación:
+
+- Crear un expediente asociado al radicado local.
+- Generar una referencia externa ficticia.
+- Registrar la información relevante del solicitante.
+- Registrar la información histórica del predio.
+- Registrar el trámite y los metadatos de anexos.
+
+No duplicar expedientes ante reintentos.
+
+Procesar las actuaciones posteriores:
+
+- Inicio de revisión.
+- Aprobación.
+- Rechazo.
+
+Preservar la secuencia lógica de las actuaciones.
+
+Los eventos posteriores no deben sobrescribir una versión más reciente del expediente ni provocar regresiones de estado.
+
+Si un evento requiere que el expediente exista, respetar dicha dependencia o diferir su entrega de manera controlada.
+
+Mostrar el identificador externo y estado de sincronización en las interfaces existentes.
+
+La indisponibilidad del expediente externo no impide la radicación local.
+
+No enviar archivos ni datos a servicios municipales reales.
+
+## 11. Transactional Outbox
+
+Implementar el mecanismo básico de despacho conforme a los ADR existentes.
+
+Contemplar:
+
+- Identificador único del evento.
+- Agregado de origen.
+- Tipo de evento.
+- Payload.
+- Fecha de creación.
+- Estado de entrega.
+- Número de intentos.
+- Próximo intento.
+- Último error.
+- Fecha de entrega.
+
+Implementar un mecanismo seguro para reclamar eventos pendientes ante ejecutores concurrentes.
+
+Evaluar bloqueos breves, SKIP LOCKED, leases o mecanismos equivalentes.
+
+No mantener abierta una transacción de base de datos durante una llamada externa.
+
+Contemplar recuperación de eventos reclamados por un ejecutor que falla.
+
+Implementar reintentos acotados con backoff.
+
+Registrar los eventos que requieren intervención después de agotar los intentos.
+
+Los consumidores deben ser idempotentes.
+
+Probar específicamente el fallo que ocurre después de que el sistema externo recibe correctamente un evento, pero antes de que el dispatcher registre la entrega local.
+
+El reintento posterior no debe duplicar el efecto externo.
+
+No afirmar que se garantiza exactly-once delivery.
+
+El objetivo es obtener efectos de negocio idempotentes sobre una entrega susceptible de repetición.
+
+Utilizar un mecanismo local reproducible de despacho para esta misión.
+
+Documentar su futura ejecución programada en Cloudflare, sin contratar ni desplegar servicios cloud todavía.
+
+No exponer endpoints públicos de administración del Outbox.
+
+## 12. Integración con frontoffice y backoffice
+
+Actualizar el portal ciudadano para permitir:
+
+- Consultar la obligación.
+- Iniciar el pago simulado.
+- Consultar resultado.
+- Consultar estado financiero.
+- Recibir notificaciones.
+- Continuar seguimiento administrativo.
+
+Actualizar el backoffice para mostrar:
+
+- Pago pendiente.
+- Pago confirmado y aplicado.
+- Estado de conciliación.
+- Discrepancias relevantes.
+- Referencia de recaudo.
+- Referencia de expediente.
+- Estado de sincronización.
+
+Reutilizar las precondiciones de revisión existentes.
+
+Una obligación válidamente satisfecha debe permitir iniciar revisión.
+
+No introducir bypasses financieros.
+
+No permitir que el funcionario confirme pagos manualmente mediante un cambio arbitrario de estado.
+
+## 13. Pruebas obligatorias
+
+Implementar y ejecutar, como mínimo, los siguientes escenarios:
+
+### Pagos
+
+PAY-01: ciudadano autorizado consulta su obligación.
+
+PAY-02: ciudadano no puede pagar ni consultar obligaciones ajenas mediante manipulación de identificadores.
+
+PAY-03: generación de transacción simulada.
+
+PAY-04: webhook con firma válida.
+
+PAY-05: webhook con firma inválida.
+
+PAY-06: alteración del contenido firmado.
+
+PAY-07: evento duplicado secuencial.
+
+PAY-08: eventos duplicados concurrentes.
+
+PAY-09: eventos distintos para la misma transacción.
+
+PAY-10: misma transacción con importe incompatible.
+
+PAY-11: referencia desconocida.
+
+PAY-12: pago parcial.
+
+PAY-13: sobrepago.
+
+PAY-14: moneda incorrecta.
+
+PAY-15: segunda transacción externa para una obligación satisfecha.
+
+PAY-16: dos transacciones distintas y concurrentes para la misma obligación, con un único pago aplicado.
+
+PAY-17: rollback provocado durante la aplicación financiera.
+
+PAY-18: reintento después de rollback.
+
+PAY-19: persistencia consistente de transacción, obligación, actuación financiera y Outbox.
+
+PAY-20: inicio de revisión bloqueado sin pago válido.
+
+PAY-21: inicio de revisión autorizado después del pago válido.
+
+PAY-22: caída de Tesorería no invalida el pago aplicado.
+
+### Expediente e integraciones
+
+INT-01: creación del expediente municipal.
+
+INT-02: reintento sin expediente duplicado.
+
+INT-03: sincronización de actuaciones.
+
+INT-04: indisponibilidad temporal del expediente.
+
+INT-05: recuperación mediante reintento.
+
+INT-06: orden lógico de actuaciones.
+
+INT-07: registro de recaudo en Tesorería.
+
+INT-08: reintento sin duplicación del recaudo.
+
+INT-09: caída temporal de Tesorería.
+
+INT-10: reclamación concurrente de eventos Outbox.
+
+INT-11: fallo después del efecto externo y antes de marcar entrega local.
+
+INT-12: recuperación de una reclamación abandonada.
+
+INT-13: agotamiento de reintentos con registro de excepción.
+
+INT-14: rechazo de acceso no autorizado al mecanismo de despacho.
+
+Ejecutar pruebas contra PostgreSQL real.
+
+Verificar los efectos persistidos en el sistema local y en los adaptadores municipales simulados.
+
+No limitar las pruebas de idempotencia a mocks o códigos HTTP.
+
+## 14. Evidencia específica de idempotencia
+
+Preparar un experimento reproducible especialmente orientado a la sustentación.
+
+Para el mismo pago válido, generar al menos diez confirmaciones concurrentes.
+
+Registrar antes y después:
+
+- Número de recepciones.
+- Número de eventos únicos.
+- Número de transacciones externas únicas.
+- Importe aplicado a la obligación.
+- Recaudos registrados.
+- Notificaciones generadas.
+- Eventos financieros Outbox.
+
+El resultado esperado es:
+
+- Una única transacción financiera.
+- Una única aplicación de 50.000 COP.
+- Un único efecto de recaudo.
+- Una única notificación de pago.
+- Un único evento de integración financiera correspondiente.
+
+Las recepciones y los eventos únicos deben contabilizarse según el modelo de auditoría aprobado.
+
+Preparar un reporte breve que permita demostrar el resultado mediante consultas verificables a PostgreSQL.
+
+Conservar comandos reproducibles, resultados y evidencias.
+
+No presentar la prueba de diez confirmaciones como benchmark de capacidad productiva.
+
+## 15. Recorrido E2E integral
+
+Ejecutar mediante Playwright un recorrido desde el registro o inicio de sesión ciudadano hasta la resolución definitiva.
+
+Debe incluir:
+
+- Identificación del predio.
+- Creación de solicitud.
+- Anexo.
+- Radicación.
+- Pago simulado.
+- Confirmación financiera real dentro del prototipo.
+- Sincronización municipal simulada.
+- Inicio de sesión del funcionario.
+- Revisión.
+- Aprobación.
+- Consulta del resultado por el ciudadano.
+- Descarga de constancia.
+
+Ejecutar también un recorrido de rechazo cuando sea viable.
+
+No utilizar actualizaciones SQL directas para sustituir operaciones de negocio durante el recorrido integral.
+
+Conservar capturas relevantes y resultados automatizados.
+
+Excluir de Git trazas que contengan secretos o credenciales.
+
+## 16. Documentación financiera y operativa
+
+Completar PAYMENT_RECONCILIATION.md, INTEGRATIONS.md y OPERATIONS.md.
+
+Documentar el diseño productivo de:
+
+- PaymentReconciliationJob.
+- OutboxDispatcherJob.
+- IntegrationRetryJob.
+- PaymentRefundJob.
+- Conciliación periódica con reportes de liquidación bancaria.
+- Alertas ante discrepancias.
+- Intervención humana.
+- Reprocesamiento autorizado.
+- Compensaciones.
+- Devoluciones.
+- Posible utilización del patrón Saga.
+
+Explicar por qué un fallo de conciliación no debe provocar automáticamente la reversión del pago.
+
+Las devoluciones deben ser operaciones financieras compensatorias autorizadas, trazables e idempotentes.
+
+No eliminar el historial original.
+
+No implementar devoluciones ni conciliación bancaria real.
+
+Distinguir claramente capacidades implementadas de capacidades propuestas para producción.
+
+## 17. Regresión y preservación
+
+Ejecutar regresiones relevantes de Foundation, Citizen y Officer.
+
+Cuando una prueba existente incluya operaciones destructivas, utilizar fixtures exclusivos de corrida o un ambiente aislado autorizado.
+
+No borrar datos previos para conseguir que las pruebas pasen.
+
+Registrar checkpoints de tablas, migraciones y objetos Storage antes y después de la misión.
+
+No afirmar igualdad global si no existen fingerprints comparables.
+
+Verificar build, tipado, lint, formato y escaneo de secretos.
+
+Mantener .dev.vars fuera de dist y de los artefactos distribuidos.
+
+## 18. Restricciones
+
+No iniciar MISSION_06.
+
+No desplegar públicamente.
+
+No crear recursos cloud.
+
+No contratar servicios.
+
+No utilizar una pasarela real.
+
+No realizar movimientos financieros reales.
+
+No utilizar LLMs durante la operación.
+
+No introducir funcionalidades ajenas al desafío.
+
+Priorizar integridad financiera, autorización, atomicidad y pruebas sobre mejoras cosméticas.
+
+## 19. Informe de cierre
+
+Crear MISSION_05_RESULTS.md.
+
+Presentar:
+
+1. Integraciones implementadas.
+2. Endpoints y contratos.
+3. Flujo financiero.
+4. Modelo de conciliación.
+5. Evidencia de idempotencia concurrente.
+6. Evidencia de rollback y recuperación.
+7. Evidencia de procesamiento Outbox.
+8. Evidencia de deduplicación en consumidores externos simulados.
+9. Resultados de pruebas.
+10. Resultado del recorrido E2E integral.
+11. Capturas.
+12. Regresiones.
+13. Consumo de recursos.
+14. Preservación de datos anteriores.
+15. Limitaciones.
+16. Matriz de trazabilidad actualizada.
+17. Estado del repositorio.
+
+Actualizar README, documentación y evidencias.
+
+Crear los commits correspondientes.
+
+Detenerse en el gate de MISSION_05_INTEGRATIONS.
+
+No iniciar MISSION_06_QUALITY sin autorización explícita.
+
+No simular aprobación funcional de BA, Tesorería, Sysman ni de la alcaldía.
