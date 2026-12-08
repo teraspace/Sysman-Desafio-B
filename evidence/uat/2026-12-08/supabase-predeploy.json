@@ -1,0 +1,24 @@
+{
+  "classification": "observed",
+  "environment": "isolated Supabase UAT for Challenge B",
+  "project_ref": "gluscmwlsgjkoaqzsomi",
+  "region": "sa-east-1",
+  "status": "ACTIVE_HEALTHY",
+  "plan_quote_monthly_usd": 0,
+  "migrations_applied": 17,
+  "synthetic_auth_users": 3,
+  "mapped_human_identities": 3,
+  "authorized_people": 3,
+  "officer_scope_assignments": 1,
+  "synthetic_properties": 1,
+  "auth_password_login": {
+    "citizen": "PASS (HTTP 200; session issued)",
+    "second_citizen": "PASS (HTTP 200; session issued)",
+    "officer": "PASS (HTTP 200; session issued)"
+  },
+  "portal_worker": "PENDING",
+  "hyperdrive": "PENDING",
+  "portal_smoke_test": "NOT RUN; no deployed URL",
+  "credentials_included": false,
+  "source": "Supabase project status/migration tools, read-only SQL counts, and Auth password-grant response status on 2026-12-08"
+}

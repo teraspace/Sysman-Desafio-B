@@ -1,0 +1,150 @@
+{
+  "environment": "Cloudflare Workers + Supabase UAT, synthetic identities only",
+  "url": "https://sysman-desafio-b-uat.carlos-patino.workers.dev",
+  "started_at": "2026-12-08T21:33:29.667Z",
+  "checks": [
+    {
+      "name": "portal_static",
+      "status": "PASS",
+      "http": 200,
+      "ms": 541
+    },
+    {
+      "name": "worker_health",
+      "status": "PASS",
+      "http": 200,
+      "ms": 217
+    },
+    {
+      "name": "public_config",
+      "status": "PASS",
+      "http": 200,
+      "ms": 131,
+      "supabase_host": "gluscmwlsgjkoaqzsomi.supabase.co",
+      "public_key_present": true
+    },
+    {
+      "name": "citizen_auth_login",
+      "status": "PASS",
+      "session": true
+    },
+    {
+      "name": "second_auth_login",
+      "status": "PASS",
+      "session": true
+    },
+    {
+      "name": "officer_auth_login",
+      "status": "PASS",
+      "session": true
+    },
+    {
+      "name": "citizen_profile_via_worker",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1574,
+      "items": 1
+    },
+    {
+      "name": "citizen_property_catalog_via_worker",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1048,
+      "matching_items": 1
+    },
+    {
+      "name": "officer_session_via_worker",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1069,
+      "role": "OFFICER"
+    },
+    {
+      "name": "create_draft_via_worker_hyperdrive",
+      "status": "PASS",
+      "http": 201,
+      "ms": 2090
+    },
+    {
+      "name": "attachment_upload_intent",
+      "status": "PASS",
+      "http": 201,
+      "ms": 1777
+    },
+    {
+      "name": "attachment_storage_upload",
+      "status": "PASS",
+      "uploaded": true
+    },
+    {
+      "name": "attachment_content_validation",
+      "status": "PASS",
+      "http": 200,
+      "ms": 2742,
+      "validation": "VALIDATED"
+    },
+    {
+      "name": "application_filing",
+      "status": "PASS",
+      "http": 201,
+      "ms": 978,
+      "folio_present": true
+    },
+    {
+      "name": "simulated_payment",
+      "status": "PASS",
+      "http": 200,
+      "ms": 3446,
+      "simulated": true,
+      "financial_state": "SATISFIED"
+    },
+    {
+      "name": "cross_user_authorization_denial",
+      "status": "PASS",
+      "http": 404,
+      "ms": 915
+    },
+    {
+      "name": "officer_work_queue",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1268,
+      "target_visible": true
+    },
+    {
+      "name": "officer_start_review",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1064
+    },
+    {
+      "name": "officer_review_checklist",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1082
+    },
+    {
+      "name": "officer_synthetic_approval",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1028
+    },
+    {
+      "name": "citizen_resolution_query",
+      "status": "PASS",
+      "http": 200,
+      "ms": 1226,
+      "state": "APPROVED"
+    }
+  ],
+  "application": {
+    "synthetic": true,
+    "application_id": "12dbe586-60b3-4b34-b8bb-50fcb4c0a1ea",
+    "folio": "MOS-2026-000001",
+    "final_state": "APPROVED",
+    "attachment_count": 1,
+    "payment": "SATISFIED"
+  },
+  "finished_at": "2026-12-08T21:33:55.343Z",
+  "overall": "PASS"
+}

@@ -2,13 +2,35 @@
 
 Prototipo ficticio para radicar y consultar solicitudes simuladas de modificación de predio en Mosquera. No es un trámite oficial ni genera una licencia válida.
 
-## Estado
+## Estado y alcance
 
-MISSION_00 y MISSION_01 fueron aprobadas funcionalmente por el usuario. MISSION_02_FOUNDATION, MISSION_03_CITIZEN, MISSION_04_OFFICER y MISSION_05_INTEGRATIONS se ejecutaron y cerraron experimentalmente dentro de sus autorizaciones. MISSION_05 agrega pago, webhook, Tesorería y expediente municipal simulados, con Outbox despachado localmente. Ningún resultado equivale a aprobación de BA, Sysman ni alcaldía.
+Prototipo ficticio para evaluar la radicación y resolución de una solicitud de modificación de predio en Mosquera. No es un trámite oficial, no otorga una licencia válida y no constituye una modernización completa del ERP.
 
-La pila nativa Supabase de Challenge B está activa en `127.0.0.1:23512` y conserva sus datos ficticios y evidencias. No se ejecutó `db:reset` ni se borraron evidencias. La comparación M5 conserva 29 tablas públicas y la seed M2; registra fixtures/backfills añadidos y 13 objetos Storage adicionales, por lo que no declara igualdad global. El inventario distingue 23 tablas de Foundation, 4 añadidas por Citizen (27) y 2 de Officer (29); el checkpoint Citizen de 19 tablas cuenta solo su subconjunto relevante. No se inició piloto Java, PostgreSQL externo, integraciones reales, cloud ni despliegue. El trabajo de este repositorio no se conectó a Challenge A.
+MISSION_00 y MISSION_01 recibieron aprobación funcional del usuario. MISSION_02_FOUNDATION a MISSION_05_INTEGRATIONS se completaron experimentalmente bajo sus autorizaciones. La trazabilidad de MISSION_00..05 y las validaciones humanas pendientes permanecen en [TRACEABILITY_MATRIX.md](docs/TRACEABILITY_MATRIX.md) y en los resultados de cada misión. No se simula aprobación de BA, Sysman ni alcaldía.
 
-Resultados, límites, decisiones humanas pendientes e índice de evidencias: [MISSION_03_RESULTS.md](docs/MISSION_03_RESULTS.md), [MISSION_04_RESULTS.md](docs/MISSION_04_RESULTS.md) y [MISSION_05_RESULTS.md](docs/MISSION_05_RESULTS.md). M5 pasó PAY-01..22 e INT-01..14, la regresión PostgreSQL de 57/57 pruebas, 5/5 unitarias y dos recorridos Playwright completos (aprobación y rechazo). No se midió cobertura de líneas ni se simuló la aceptación del BA. El resultado completo distingue mediciones de propuestas y lista decisiones funcionales pendientes.
+**UAT observado al 2026-12-08:** proyecto Supabase Free aislado (`sysman-desafio-b-uat`, `sa-east-1`), 17 migraciones y seed sintético aplicados; Cloudflare Worker publicado con assets Vite y conectado por Hyperdrive. Smoke remoto 21/21 PASS: portal, salud, Auth ciudadano/funcionario, lectura y escritura PostgreSQL, anexo privado, radicación, pago simulado, revisión/aprobación técnica, resolución y autorización entre usuarios. URL verificada: [sysman-desafio-b-uat.carlos-patino.workers.dev](https://sysman-desafio-b-uat.carlos-patino.workers.dev). La aprobación en UAT usa una identidad y datos ficticios; no es una decisión municipal. No se modificó Challenge A ni se publicaron repositorios.
+
+La pila local Supabase de Challenge B continúa en `127.0.0.1:23512` con datos ficticios y evidencias. No se ejecutó `db:reset` ni se borraron evidencias. El checkpoint M5 conserva 29 tablas públicas y la seed M2; registra fixtures/backfills añadidos y 13 objetos Storage adicionales, por lo que no declara igualdad global. No se inició Java ni PostgreSQL externo. Los archivos locales ignorados (`.dev.vars`, `supabase/config.toml` y configuración de la pila) no forman parte del commit.
+
+## Ejecución local
+
+Requiere Node.js `>=26.11.1` y npm `>=11.20.0`. En una instalación local limpia:
+
+```sh
+npm ci
+npm run db:start
+npm run db:env
+npm run db:provision
+npm run dev
+```
+
+La aplicación local escucha en `http://127.0.0.1:5173`. Usa solo datos ficticios. Los comandos de base preparan la pila aislada local del repositorio; `db:reset` es destructivo y no se requiere para iniciar el portal. No copies `.dev.vars`, contraseñas ni datos de UAT al repositorio.
+
+## Evaluación y estado UAT
+
+La [guía UAT](docs/UAT_GUIDE.md) describe los recorridos, credenciales locales protegidas y límites. La evidencia HTTP remota sin secretos está en [remote-smoke.json](evidence/uat/2026-12-08/remote-smoke.json). Credenciales de demostración: archivo local con permisos `0600` fuera del repositorio; véase la ruta en la guía, no se incorporan al commit.
+
+La consolidación de calidad está en [MISSION_06_RESULTS.md](docs/MISSION_06_RESULTS.md); el resumen ejecutivo, arquitectura, costos y plan empresarial están en [FINAL_HANDOFF.md](docs/FINAL_HANDOFF.md). Resultados experimentales detallados: [MISSION_03_RESULTS.md](docs/MISSION_03_RESULTS.md), [MISSION_04_RESULTS.md](docs/MISSION_04_RESULTS.md) y [MISSION_05_RESULTS.md](docs/MISSION_05_RESULTS.md).
 
 ## Documentación
 
