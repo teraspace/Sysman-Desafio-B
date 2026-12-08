@@ -1,0 +1,8 @@
+MISSION_04 — evidencia de migración fallida
+Fecha: 2026-12-08 (America/Bogota)
+Comando: SUPABASE_EXPERIMENTAL_STACK=1 supabase migration up --log-level error
+Destino verificado por CLI: local stack, 127.0.0.1:23512
+Resultado: FAIL; transacción detenida en statement 14 al agregar `property_reviews_results_legacy_sync_ck`.
+Error PostgreSQL: SQLSTATE 23514; la restricción fue violada por filas existentes de `public.property_reviews`.
+Verificación posterior: versión `202612080001` no está en `supabase_migrations.schema_migrations`; tabla de asignaciones y rol dedicados no existen; `property_reviews` conserva su única fila. Un conteo agregado confirmó que esa fila conserva al menos un flag legado marcado. No hubo cambios parciales.
+Impacto: no se limpió ni alteró ningún fixture. Se adaptó el DDL para derivar estados nuevos desde los flags históricos, manteniendo los campos anteriores intactos, y se volverá a aplicar solo en el stack local B.
