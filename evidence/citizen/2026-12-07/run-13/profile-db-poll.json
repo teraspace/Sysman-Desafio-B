@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-08T05:02:54.980Z",
+  "fixture_run_id": "090fcb40-eb44-4bab-93a1-7ed27d165733",
+  "request": {
+    "status": 500,
+    "body": "internal_error"
+  },
+  "app_runtime_activity": []
+}

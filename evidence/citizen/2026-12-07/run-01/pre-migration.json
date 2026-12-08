@@ -1,0 +1,73 @@
+{
+  "label": "pre-migration",
+  "observed_at": "2026-12-08T04:32:28.952Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "database": {
+    "name": "postgres",
+    "server_port": null,
+    "client_host": "127.0.0.1",
+    "client_port": 23512,
+    "version": "PostgreSQL 17.12 on aarch64-apple-darwin25.3.0, compiled by clang version 21.1.7, 64-bit"
+  },
+  "migrations": [
+    "202612070001"
+  ],
+  "tables": {
+    "auth_identities": {
+      "count": 3,
+      "digest": "a23c6b930c24723b07362a2375b0a275"
+    },
+    "persons": {
+      "count": 5,
+      "digest": "b7729fc4d6b9ec07d7da17dda3c89ee2"
+    },
+    "person_documents": {
+      "count": 4,
+      "digest": "17d52ed079ccc7563045a3253c7ac14b"
+    },
+    "account_person_authorizations": {
+      "count": 3,
+      "digest": "936dbbf4114f3bf43ca78ec4b8ed611b"
+    },
+    "representations": {
+      "count": 1,
+      "digest": "a4cb270b1667424e8fe8056dc0abce85"
+    },
+    "properties": {
+      "count": 2,
+      "digest": "275607ea0c45761bc4713c3c98a40695"
+    },
+    "property_relationships": {
+      "count": 3,
+      "digest": "d31d4222873bad2a89b2ca24026f6511"
+    },
+    "applications": {
+      "count": 1,
+      "digest": "87168aa7628131e65fe2c475221546a2"
+    },
+    "property_snapshots": {
+      "count": 1,
+      "digest": "8a807b5edd5529148d3e4b7c7d2903da"
+    },
+    "attachments": {
+      "count": 1,
+      "digest": "837414743cefb186f0e748f43026aa87"
+    },
+    "administrative_actions": {
+      "count": 2,
+      "digest": "14a81722e33103d9604226080bdbb71f"
+    },
+    "payment_obligations": {
+      "count": 1,
+      "digest": "09d0f7a6158663e683d5aa88f7bc83eb"
+    },
+    "outbox_events": {
+      "count": 1,
+      "digest": "cf7b20e2c77d5d5208fec0922fdeade9"
+    },
+    "notifications": {
+      "count": 1,
+      "digest": "7dcd4c1fae11fbe9756c3ac5a5f94a8f"
+    }
+  }
+}

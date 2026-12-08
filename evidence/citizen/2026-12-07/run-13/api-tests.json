@@ -1,0 +1,46 @@
+{
+  "run_id": "090fcb40-eb44-4bab-93a1-7ed27d165733",
+  "observed_at": "2026-12-08T05:00:00.459Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "representation": "synthetic"
+      }
+    },
+    {
+      "name": "profile GET returns only own linked people",
+      "result": "FAIL",
+      "detail": {
+        "status": 500
+      }
+    },
+    {
+      "name": "smoke execution",
+      "result": "FAIL",
+      "detail": "Assertion failed: profile GET returns only own linked people"
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "090fcb40-eb44-4bab-93a1-7ed27d165733",
+    "email": "m03-090fcb40-eb44-4bab-93a1-7ed27d165733@example.com",
+    "auth_user_id": "b6e5dd42-5438-44f3-9ad8-afa17784a801",
+    "natural_person_id": null,
+    "legal_person_id": null,
+    "catalog_property_id": null,
+    "catalog_application_id": null,
+    "manual_application_id": null,
+    "folios": []
+  },
+  "result": "FAIL",
+  "failure": "Assertion failed: profile GET returns only own linked people"
+}

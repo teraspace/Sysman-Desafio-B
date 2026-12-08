@@ -1,0 +1,42 @@
+{
+  "observation": "Playwright trace archives were scanned in memory; token/password values were not emitted.",
+  "handling": "Raw traces remain in the workspace and are excluded from Git by .gitignore.",
+  "archives": [
+    {
+      "path": "evidence/citizen/2026-12-08/e2e-55deb71e-ad98-4e16-9280-ca7723900258/failed-attempt.trace.zip",
+      "members": 71,
+      "jwt_token_shapes": 1,
+      "local_environment_keys": [
+        "SUPABASE_ANON_KEY"
+      ],
+      "synthetic_e2e_password": false
+    },
+    {
+      "path": "evidence/citizen/2026-12-08/e2e-833299e4-39e8-4da5-9add-944d7e733a66/failed-attempt.trace.zip",
+      "members": 35,
+      "jwt_token_shapes": 1,
+      "local_environment_keys": [
+        "SUPABASE_ANON_KEY"
+      ],
+      "synthetic_e2e_password": true
+    },
+    {
+      "path": "evidence/citizen/2026-12-08/e2e-f01ecc2f-f63c-4079-b1b0-b9c45d501ca1/failed-attempt.trace.zip",
+      "members": 171,
+      "jwt_token_shapes": 24,
+      "local_environment_keys": [
+        "SUPABASE_ANON_KEY"
+      ],
+      "synthetic_e2e_password": true
+    },
+    {
+      "path": "evidence/citizen/2026-12-08/playwright-01-outdated-foundation-test/trace.zip",
+      "members": 18,
+      "jwt_token_shapes": 1,
+      "local_environment_keys": [
+        "SUPABASE_ANON_KEY"
+      ],
+      "synthetic_e2e_password": false
+    }
+  ]
+}

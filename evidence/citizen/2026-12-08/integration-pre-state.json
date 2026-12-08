@@ -1,0 +1,20 @@
+{
+  "observed_at_utc": "2026-12-08T05:34:27.665Z",
+  "scope": "local Supabase B only",
+  "connections": {
+    "DB_URL": {
+      "host": "127.0.0.1",
+      "port": 23512,
+      "database": "postgres"
+    },
+    "APP_DATABASE_URL": {
+      "host": "127.0.0.1",
+      "port": 23512,
+      "database": "postgres"
+    }
+  },
+  "test_support_exists": false,
+  "persons": 25,
+  "person_documents": 24,
+  "attachment_objects": 11
+}

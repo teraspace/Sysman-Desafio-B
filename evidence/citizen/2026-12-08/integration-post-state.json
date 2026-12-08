@@ -1,0 +1,12 @@
+{
+  "observed_at_utc": "2026-12-08T05:35:22.051Z",
+  "endpoint": {
+    "host": "127.0.0.1",
+    "port": 23512,
+    "database": "postgres"
+  },
+  "test_support_exists": false,
+  "persons": 27,
+  "person_documents": 25,
+  "attachment_objects": 11
+}

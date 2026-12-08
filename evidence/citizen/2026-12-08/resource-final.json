@@ -1,0 +1,7 @@
+{
+  "observed_at_utc": "2026-12-08T05:55:02.786Z",
+  "measurement": "memory_pressure",
+  "free_percent": 38,
+  "preventive_floor_percent": 25,
+  "scope": "final post-test close-out only"
+}

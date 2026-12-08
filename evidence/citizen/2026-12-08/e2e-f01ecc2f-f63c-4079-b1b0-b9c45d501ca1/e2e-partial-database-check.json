@@ -1,0 +1,15 @@
+{
+  "observed_at": "2026-12-08T05:20:32.153Z",
+  "fixture_run_id": "f01ecc2f-f63c-4079-b1b0-b9c45d501ca1",
+  "application": {
+    "local_folio": "MOS-2026-000004",
+    "administrative_state": "SUBMITTED",
+    "obligation": {
+      "amount_cop": 50000,
+      "currency": "COP",
+      "satisfaction_state": "OPEN"
+    },
+    "frozen_validated_attachments": 1
+  },
+  "source": "Read-only local PostgreSQL query by run-specific synthetic Auth email; no row values beyond submit state returned."
+}

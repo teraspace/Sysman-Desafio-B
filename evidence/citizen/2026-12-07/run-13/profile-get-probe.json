@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-08T05:01:44.240Z",
+  "fixture_run_id": "090fcb40-eb44-4bab-93a1-7ed27d165733",
+  "environment": "Challenge B isolated local Supabase stack",
+  "checks": [
+    {
+      "attempt": 1,
+      "status": null,
+      "error": "request_timeout",
+      "duration_ms": 3044
+    },
+    {
+      "attempt": 2,
+      "status": 500,
+      "items": null,
+      "error": "internal_error",
+      "duration_ms": 3035
+    },
+    {
+      "attempt": 3,
+      "status": 500,
+      "items": null,
+      "error": "internal_error",
+      "duration_ms": 3026
+    },
+    {
+      "attempt": 4,
+      "status": 500,
+      "items": null,
+      "error": "internal_error",
+      "duration_ms": 3027
+    },
+    {
+      "attempt": 5,
+      "status": 500,
+      "items": null,
+      "error": "internal_error",
+      "duration_ms": 3051
+    }
+  ]
+}

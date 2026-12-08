@@ -1,0 +1,138 @@
+{
+  "run_id": "2ee8aa21-7fba-4cd1-af59-864d2a527462",
+  "observed_at": "2026-12-08T05:06:31.382Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "representation": "synthetic"
+      }
+    },
+    {
+      "name": "profile GET returns only own linked people",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "count": 2
+      }
+    },
+    {
+      "name": "profile cannot be duplicated for the same Auth identity",
+      "result": "PASS"
+    },
+    {
+      "name": "run-specific synthetic catalog fixture linked to own legal person",
+      "result": "PASS",
+      "detail": {
+        "property_id": "8dbb5b2b-005b-4215-b0e9-17aba8a6eae6"
+      }
+    },
+    {
+      "name": "invalid 25-digit cadastral code is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "linked property search preserves 25-digit text",
+      "result": "PASS"
+    },
+    {
+      "name": "new identity starts without any person authorization",
+      "result": "PASS"
+    },
+    {
+      "name": "normalized duplicate document is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "citizen cannot supply an OFFICER role",
+      "result": "PASS"
+    },
+    {
+      "name": "IDOR hides another account application",
+      "result": "PASS"
+    },
+    {
+      "name": "property search does not disclose an unrelated owner",
+      "result": "PASS"
+    },
+    {
+      "name": "submission without a validated attachment is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "valid file bytes are verified and persisted",
+      "result": "PASS"
+    },
+    {
+      "name": "file extension/MIME mismatch rejected by real content",
+      "result": "PASS"
+    },
+    {
+      "name": "draft permits deletion of invalid current-run attachment",
+      "result": "PASS"
+    },
+    {
+      "name": "owner receives a short-lived private preview URL",
+      "result": "PASS"
+    },
+    {
+      "name": "IDOR denies private attachment URL",
+      "result": "PASS"
+    },
+    {
+      "name": "direct Storage request cannot read another account's object",
+      "result": "PASS"
+    },
+    {
+      "name": "manual property is saved as pending snapshot without catalog mutation",
+      "result": "PASS"
+    },
+    {
+      "name": "manual property leaves catalog row count unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "manual cadastral validation rejects non-25-digit input",
+      "result": "PASS"
+    },
+    {
+      "name": "submission atomic effects start at zero before submission",
+      "result": "PASS"
+    },
+    {
+      "name": "rollback fixture has a validated attachment",
+      "result": "PASS"
+    },
+    {
+      "name": "late Outbox failure surfaces as a failed submit",
+      "result": "FAIL"
+    },
+    {
+      "name": "smoke execution",
+      "result": "FAIL",
+      "detail": "Assertion failed: late Outbox failure surfaces as a failed submit"
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "2ee8aa21-7fba-4cd1-af59-864d2a527462",
+    "email": "m03-2ee8aa21-7fba-4cd1-af59-864d2a527462@example.com",
+    "auth_user_id": "d41f7aa4-c4fa-40c2-ad8f-e0bb92773a76",
+    "natural_person_id": "a65577fd-9159-47be-9a4d-4d3f055e567a",
+    "legal_person_id": "c5505766-e0fb-4e2a-919a-8ce8fc717b7c",
+    "catalog_property_id": "8dbb5b2b-005b-4215-b0e9-17aba8a6eae6",
+    "catalog_application_id": "3e23e2aa-05a8-459a-ba93-0b89c4218cb0",
+    "manual_application_id": "0dcab22f-6f5a-4b92-b3db-cfaf53932fd7",
+    "folios": []
+  },
+  "result": "FAIL",
+  "failure": "Assertion failed: late Outbox failure surfaces as a failed submit"
+}

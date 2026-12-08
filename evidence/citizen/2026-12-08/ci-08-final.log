@@ -1,0 +1,68 @@
+
+> sysman-municipal-portal-foundation@0.1.0 ci
+> npm run typecheck && npm run build && npm run lint && npm run format:check && npm test && npm run check:secrets
+
+
+> sysman-municipal-portal-foundation@0.1.0 typecheck
+> tsc --noEmit
+
+
+> sysman-municipal-portal-foundation@0.1.0 build
+> node scripts/build.mjs
+
+vite v8.4.1 building sysman_portal_citizen_local environment for production...
+transforming...
+✓ 268 modules transformed.
+rendering chunks...
+Using secrets defined in .dev.vars
+computing gzip size...
+dist/sysman_portal_citizen_local/.dev.vars          0.26 kB
+dist/sysman_portal_citizen_local/wrangler.json      1.43 kB │ gzip:   0.71 kB
+dist/sysman_portal_citizen_local/index.js       1,194.48 kB │ gzip: 264.60 kB
+
+✓ built in 105ms
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2363 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/client/.assetsignore                0.02 kB
+dist/client/index.html                   0.55 kB │ gzip:   0.32 kB
+dist/client/assets/index-zgoFEyFp.css   28.81 kB │ gzip:   6.29 kB
+dist/client/assets/index-B4Jnfx0F.js   662.89 kB │ gzip: 189.56 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 384ms
+Build local selesai; 1 archivo(s) .dev.vars retirado(s) de dist/.
+
+> sysman-municipal-portal-foundation@0.1.0 lint
+> eslint .
+
+
+> sysman-municipal-portal-foundation@0.1.0 format:check
+> prettier --check "src/**/*.{ts,tsx,css}" "scripts/**/*.{js,mjs}" "*.{json,jsonc,js,ts,mjs}" ".github/**/*.yml"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> sysman-municipal-portal-foundation@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/charly/Documents/ChatGPT/Sysman-Desafio-B
+
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  00:55:22
+   Duration  270ms (import 69%, tests 21%, transform 7%, worker 3%)
+
+
+> sysman-municipal-portal-foundation@0.1.0 check:secrets
+> node scripts/check-secrets.mjs
+
+FOUNDATION-14 passed: no credential patterns in source or client bundle.

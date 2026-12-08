@@ -1,0 +1,210 @@
+{
+  "run_id": "07ea427d-f225-424b-9f5a-4f4fced291c7",
+  "observed_at": "2026-12-08T05:09:44.955Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "representation": "synthetic"
+      }
+    },
+    {
+      "name": "profile GET returns only own linked people",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "count": 2
+      }
+    },
+    {
+      "name": "profile cannot be duplicated for the same Auth identity",
+      "result": "PASS"
+    },
+    {
+      "name": "run-specific synthetic catalog fixture linked to own legal person",
+      "result": "PASS",
+      "detail": {
+        "property_id": "83004c28-6aa8-4ca1-b6e9-7c6ec428344e"
+      }
+    },
+    {
+      "name": "invalid 25-digit cadastral code is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "linked property search preserves 25-digit text",
+      "result": "PASS"
+    },
+    {
+      "name": "new identity starts without any person authorization",
+      "result": "PASS"
+    },
+    {
+      "name": "normalized duplicate document is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "citizen cannot supply an OFFICER role",
+      "result": "PASS"
+    },
+    {
+      "name": "IDOR hides another account application",
+      "result": "PASS"
+    },
+    {
+      "name": "property search does not disclose an unrelated owner",
+      "result": "PASS"
+    },
+    {
+      "name": "submission without a validated attachment is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "valid file bytes are verified and persisted",
+      "result": "PASS"
+    },
+    {
+      "name": "file extension/MIME mismatch rejected by real content",
+      "result": "PASS"
+    },
+    {
+      "name": "draft permits deletion of invalid current-run attachment",
+      "result": "PASS"
+    },
+    {
+      "name": "owner receives a short-lived private preview URL",
+      "result": "PASS"
+    },
+    {
+      "name": "IDOR denies private attachment URL",
+      "result": "PASS"
+    },
+    {
+      "name": "direct Storage request cannot read another account's object",
+      "result": "PASS"
+    },
+    {
+      "name": "manual property is saved as pending snapshot without catalog mutation",
+      "result": "PASS"
+    },
+    {
+      "name": "manual property leaves catalog row count unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "manual cadastral validation rejects non-25-digit input",
+      "result": "PASS"
+    },
+    {
+      "name": "submission atomic effects start at zero before submission",
+      "result": "PASS"
+    },
+    {
+      "name": "rollback fixture has a validated attachment",
+      "result": "PASS"
+    },
+    {
+      "name": "late Outbox failure surfaces as a failed submit",
+      "result": "PASS",
+      "detail": {
+        "status": 500,
+        "error": "internal_error"
+      }
+    },
+    {
+      "name": "rollback leaves draft and no partial effects",
+      "result": "PASS",
+      "detail": {
+        "administrative_state": "DRAFT",
+        "local_folio": null,
+        "obligations": 0,
+        "submit_actions": 0,
+        "outbox_events": 0,
+        "notifications": 0,
+        "case_refs": 0
+      }
+    },
+    {
+      "name": "concurrent duplicate submission returns one folio",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          201,
+          201
+        ],
+        "folios": [
+          "MOS-2026-000002",
+          "MOS-2026-000002"
+        ],
+        "errors": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "catalog submission writes one obligation/action/outbox/notification atomically",
+      "result": "PASS",
+      "detail": {
+        "administrative_state": "SUBMITTED",
+        "local_folio": "MOS-2026-000002",
+        "obligation_state": "OPEN",
+        "obligations": 1,
+        "submit_actions": 1,
+        "outbox_events": 1,
+        "notifications": 1,
+        "case_refs": 1,
+        "frozen_attachments": 1
+      }
+    },
+    {
+      "name": "submitted application cannot be edited through API",
+      "result": "PASS"
+    },
+    {
+      "name": "submitted attachment cannot be removed through API",
+      "result": "PASS"
+    },
+    {
+      "name": "manual draft attachment validates",
+      "result": "PASS"
+    },
+    {
+      "name": "manual identification can submit without mutating catalog",
+      "result": "PASS"
+    },
+    {
+      "name": "manual submission persists one obligation and leaves pending verification",
+      "result": "PASS"
+    },
+    {
+      "name": "run-tagged test identities and requests remain as reproducible fixtures",
+      "result": "PASS"
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "07ea427d-f225-424b-9f5a-4f4fced291c7",
+    "email": "m03-07ea427d-f225-424b-9f5a-4f4fced291c7@example.com",
+    "auth_user_id": "200430a0-7bf6-4033-bf77-d9e318eef26f",
+    "natural_person_id": "07a828a1-969a-4f26-94fc-4eb0d25fc82a",
+    "legal_person_id": "f0cc4d75-800b-4abd-a30a-86dc5c4c9bfe",
+    "catalog_property_id": "83004c28-6aa8-4ca1-b6e9-7c6ec428344e",
+    "catalog_application_id": "65f38dba-b0fa-444a-8aff-48a5f5de0ef6",
+    "manual_application_id": "387d744d-b619-4937-9f40-0b8ff8e36649",
+    "folios": [
+      "MOS-2026-000002",
+      "MOS-2026-000002",
+      "MOS-2026-000003"
+    ]
+  },
+  "result": "PASS"
+}

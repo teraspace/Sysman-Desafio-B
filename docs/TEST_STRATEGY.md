@@ -1,6 +1,6 @@
-# Estrategia de calidad — propuesta, no ejecutada
+# Estrategia de calidad — propuesta inicial y estado de ejecución
 
-Los archivos `features/*.feature` especifican aceptación. No son pruebas automatizadas ni evidencian ejecución. La arquitectura de MISSION_01 propone casos deterministas sin LLM en runtime.
+Los archivos `features/*.feature` especifican aceptación. No son pruebas automatizadas ni evidencian ejecución por sí solos. La arquitectura de MISSION_01 propuso casos deterministas sin LLM en runtime. MISSION_03 ejecutó la parte Citizen; el alcance y resultados comprobados están en `docs/MISSION_03_RESULTS.md`. No se ejecutaron Officer, pagos, integración ni cobertura global de MISSION_06.
 
 ## Cobertura prevista por capas
 

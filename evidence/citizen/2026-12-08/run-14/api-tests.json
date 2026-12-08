@@ -1,0 +1,51 @@
+{
+  "run_id": "f53b06c5-a187-4dad-a6cf-abaa0b89f558",
+  "observed_at": "2026-12-08T05:05:32.978Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "representation": "synthetic"
+      }
+    },
+    {
+      "name": "profile GET returns only own linked people",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "count": 2
+      }
+    },
+    {
+      "name": "profile cannot be duplicated for the same Auth identity",
+      "result": "PASS"
+    },
+    {
+      "name": "smoke execution",
+      "result": "FAIL",
+      "detail": "new row for relation \"properties\" violates check constraint \"properties_cadastral_code_check\""
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "f53b06c5-a187-4dad-a6cf-abaa0b89f558",
+    "email": "m03-f53b06c5-a187-4dad-a6cf-abaa0b89f558@example.com",
+    "auth_user_id": "968cdde1-b7c7-4be1-b731-63914632801d",
+    "natural_person_id": "20e6752a-ed44-4352-9999-6e5981e037a9",
+    "legal_person_id": "de053822-52d7-453a-959d-898fd3d81d17",
+    "catalog_property_id": null,
+    "catalog_application_id": null,
+    "manual_application_id": null,
+    "folios": []
+  },
+  "result": "FAIL",
+  "failure": "new row for relation \"properties\" violates check constraint \"properties_cadastral_code_check\""
+}

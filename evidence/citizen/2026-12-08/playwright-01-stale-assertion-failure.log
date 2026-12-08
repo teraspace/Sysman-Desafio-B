@@ -1,0 +1,45 @@
+
+Running 2 tests using 1 worker
+
+(node:21926) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests/e2e/citizen.spec.ts:6:1 › citizen registers, submits a manual-property request, and fits desktop/mobile (5.7s)
+  ✘  2 [chromium] › tests/e2e/foundation.spec.ts:3:1 › Foundation page reports the local Hono health check (5.9s)
+
+
+  1) [chromium] › tests/e2e/foundation.spec.ts:3:1 › Foundation page reports the local Hono health check 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Fundación del portal' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Fundación del portal' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Fundación del portal' })
+
+
+      3 | test("Foundation page reports the local Hono health check", async ({ page }) => {
+      4 |   await page.goto("/");
+    > 5 |   await expect(page.getByRole("heading", { name: "Fundación del portal" })).toBeVisible();
+        |                                                                             ^
+      6 |   await expect(page.getByText("Worker ok")).toBeVisible();
+      7 | });
+      8 |
+        at /Users/charly/Documents/ChatGPT/Sysman-Desafio-B/tests/e2e/foundation.spec.ts:5:77
+
+    Error Context: test-results/foundation-Foundation-page-7672e-the-local-Hono-health-check-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/foundation-Foundation-page-7672e-the-local-Hono-health-check-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/foundation-Foundation-page-7672e-the-local-Hono-health-check-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/foundation.spec.ts:3:1 › Foundation page reports the local Hono health check 
+  1 passed (13.0s)

@@ -1,0 +1,22 @@
+{
+  "result": "FAIL",
+  "run_id": "f01ecc2f-f63c-4079-b1b0-b9c45d501ca1",
+  "failure": "The browser journey registered, uploaded one validated PDF and submitted successfully. The test assertion expected the wording “ningún pago”; the UI correctly says “un pago”. The failure is in the assertion text, not the observed payment state.",
+  "folio": "MOS-2026-000004",
+  "database_state": "SUBMITTED",
+  "obligation_state": "OPEN",
+  "screenshots": [
+    "01-login-desktop.png",
+    "02-registration-desktop.png",
+    "03-dashboard-desktop.png",
+    "04-wizard-step-1-desktop.png",
+    "05-wizard-step-2-desktop.png",
+    "06-wizard-step-3-desktop.png",
+    "07-wizard-step-4-desktop.png"
+  ],
+  "artifacts": [
+    "e2e-partial-database-check.json",
+    "failed-attempt.trace.zip",
+    "failed-attempt-context.md"
+  ]
+}

@@ -14,3 +14,7 @@ supabase/.temp/
 supabase/.branches/
 supabase/.env.local.stack
 .DS_Store
+
+# Raw Playwright traces can retain local Supabase JWTs and typed test credentials.
+evidence/citizen/**/*.trace.zip
+evidence/citizen/**/trace.zip

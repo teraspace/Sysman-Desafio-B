@@ -1,0 +1,40 @@
+{
+  "run_id": "df46da83-09ae-4cc5-9130-e9a0c7b947e0",
+  "observed_at": "2026-12-08T04:46:28.677Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "FAIL",
+      "detail": {
+        "status": 403,
+        "error": "forbidden",
+        "message": "No tienes permiso para esta operación."
+      }
+    },
+    {
+      "name": "smoke execution",
+      "result": "FAIL",
+      "detail": "Assertion failed: profile creates natural and synthetic legal persons"
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "df46da83-09ae-4cc5-9130-e9a0c7b947e0",
+    "email": "m03-df46da83-09ae-4cc5-9130-e9a0c7b947e0@example.com",
+    "auth_user_id": "9e43ef77-c3a3-49d4-befe-ebded2ab8d65",
+    "natural_person_id": null,
+    "legal_person_id": null,
+    "catalog_property_id": null,
+    "catalog_application_id": null,
+    "manual_application_id": null,
+    "folios": []
+  },
+  "result": "FAIL",
+  "failure": "Assertion failed: profile creates natural and synthetic legal persons"
+}

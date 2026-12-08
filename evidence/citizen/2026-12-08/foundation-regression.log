@@ -1,0 +1,31 @@
+
+> sysman-municipal-portal-foundation@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+
+
+ RUN  v5.1.2 /Users/charly/Documents/ChatGPT/Sysman-Desafio-B
+
+ ❯ tests/integration/foundation.test.ts (9 tests | 1 failed) 1725ms
+   ❯ Foundation PostgreSQL and Storage (9)
+     × FOUNDATION-12 enforces private Storage upload, read, denial and signed URL 1598ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/foundation.test.ts > Foundation PostgreSQL and Storage > FOUNDATION-12 enforces private Storage upload, read, denial and signed URL
+AssertionError: expected 400 to be less than 300
+ ❯ tests/integration/foundation.test.ts:299:27
+    297|       body: "%PDF-1.7\n% synthetic storage test\n%%EOF",
+    298|     });
+    299|     expect(upload.status).toBeLessThan(300);
+       |                           ^
+    300|     assertMemoryHeadroom();
+    301|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  00:34:41
+   Duration  2.04s (tests 92%, import 6%, transform 2%)
+

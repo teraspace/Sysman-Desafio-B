@@ -1,0 +1,14 @@
+{
+  "result": "FAIL",
+  "run_id": "55deb71e-ad98-4e16-9280-ca7723900258",
+  "observed_at": "2026-12-08T05:10:00Z",
+  "failure": "Playwright selector expected a maxlength attribute on the document-number field; the UI does not declare one. The run stopped before Auth signup and created no fixture.",
+  "screenshots": [
+    "01-login-desktop.png",
+    "02-registration-desktop.png"
+  ],
+  "artifacts": [
+    "failed-attempt.trace.zip",
+    "failed-attempt-context.md"
+  ]
+}

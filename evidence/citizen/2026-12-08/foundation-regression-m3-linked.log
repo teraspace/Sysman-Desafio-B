@@ -1,0 +1,13 @@
+
+> sysman-municipal-portal-foundation@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+
+
+ RUN  v5.1.2 /Users/charly/Documents/ChatGPT/Sysman-Desafio-B
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  00:37:30
+   Duration  2.05s (tests 94%, import 5%, transform 1%)
+

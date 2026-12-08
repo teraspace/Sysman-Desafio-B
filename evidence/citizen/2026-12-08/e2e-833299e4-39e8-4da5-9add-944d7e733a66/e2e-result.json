@@ -1,0 +1,13 @@
+{
+  "result": "FAIL",
+  "run_id": "833299e4-39e8-4da5-9add-944d7e733a66",
+  "failure": "Playwright selector expected maxlength on the legal-name field, but the UI only enforced its max in Zod. The run stopped before Auth signup; no account or application was created.",
+  "screenshots": [
+    "01-login-desktop.png",
+    "02-registration-desktop.png"
+  ],
+  "artifacts": [
+    "failed-attempt.trace.zip",
+    "failed-attempt-context.md"
+  ]
+}

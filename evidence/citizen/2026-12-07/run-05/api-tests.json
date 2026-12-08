@@ -1,0 +1,38 @@
+{
+  "run_id": "f6ac6fe6-82fd-470f-95cd-7cb808a80267",
+  "observed_at": "2026-12-08T04:43:26.484Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "FAIL",
+      "detail": {
+        "status": 500
+      }
+    },
+    {
+      "name": "smoke execution",
+      "result": "FAIL",
+      "detail": "Assertion failed: profile creates natural and synthetic legal persons"
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "f6ac6fe6-82fd-470f-95cd-7cb808a80267",
+    "email": "m03-f6ac6fe6-82fd-470f-95cd-7cb808a80267@example.com",
+    "auth_user_id": "9c67f6a5-dcc5-4d70-bbdb-8331d054e5a4",
+    "natural_person_id": null,
+    "legal_person_id": null,
+    "catalog_property_id": null,
+    "catalog_application_id": null,
+    "manual_application_id": null,
+    "folios": []
+  },
+  "result": "FAIL",
+  "failure": "Assertion failed: profile creates natural and synthetic legal persons"
+}

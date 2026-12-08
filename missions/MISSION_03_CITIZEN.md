@@ -2,7 +2,7 @@
 
 ## Estado y autorización
 
-**Autorizada el 2026-12-07** mediante `docs/source/MISSION_03_APPROVAL_2026-12-07.txt`. La autorización es del usuario para ejecutar el laboratorio; no representa aprobación de BA, Sysman ni alcaldía. En curso. No iniciar MISSION_04 sin otro permiso explícito.
+**Autorizada el 2026-12-07 y completada experimentalmente** en `62ff259`; véase `docs/MISSION_03_RESULTS.md`. La autorización es del usuario para ejecutar el laboratorio; no representa aprobación de BA, Sysman ni alcaldía. No iniciar MISSION_04 sin otro permiso explícito.
 
 ## Objetivo
 

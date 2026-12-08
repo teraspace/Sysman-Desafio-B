@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "run_id": "65f20a9d-a1dd-4982-8596-d401e5100b66",
+  "fixture_email": "m03-e2e-65f20a9d-a1dd-4982-8596-d401e5100b66@example.com",
+  "folio": "MOS-2026-000005",
+  "viewport_checks": [
+    {
+      "width": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 390,
+      "horizontal_overflow": false
+    }
+  ],
+  "screenshots": [
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/01-login-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/02-registration-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/03-dashboard-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/04-wizard-step-1-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/05-wizard-step-2-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/06-wizard-step-3-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/07-wizard-step-4-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/08-submitted-desktop.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/09-dashboard-mobile.png",
+    "evidence/citizen/2026-12-08/e2e-65f20a9d-a1dd-4982-8596-d401e5100b66/10-wizard-step-1-mobile.png"
+  ],
+  "environment": "Challenge B isolated local Supabase native stack; synthetic data"
+}

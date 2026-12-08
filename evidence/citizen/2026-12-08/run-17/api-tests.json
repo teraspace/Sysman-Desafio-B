@@ -1,0 +1,159 @@
+{
+  "run_id": "fa18262f-c0bc-42a2-a821-47772bd114d6",
+  "observed_at": "2026-12-08T05:07:49.406Z",
+  "commit": "7437500eaf8469cea4e9155c6d9b7c5f5848083b",
+  "environment": "Challenge B isolated local Supabase native stack; synthetic fixtures only",
+  "worker_url": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "name": "Auth registration with local confirmed email",
+      "result": "PASS"
+    },
+    {
+      "name": "profile creates natural and synthetic legal persons",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "representation": "synthetic"
+      }
+    },
+    {
+      "name": "profile GET returns only own linked people",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "count": 2
+      }
+    },
+    {
+      "name": "profile cannot be duplicated for the same Auth identity",
+      "result": "PASS"
+    },
+    {
+      "name": "run-specific synthetic catalog fixture linked to own legal person",
+      "result": "PASS",
+      "detail": {
+        "property_id": "0e148804-d6ba-4e44-9230-c95efd21cfb1"
+      }
+    },
+    {
+      "name": "invalid 25-digit cadastral code is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "linked property search preserves 25-digit text",
+      "result": "PASS"
+    },
+    {
+      "name": "new identity starts without any person authorization",
+      "result": "PASS"
+    },
+    {
+      "name": "normalized duplicate document is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "citizen cannot supply an OFFICER role",
+      "result": "PASS"
+    },
+    {
+      "name": "IDOR hides another account application",
+      "result": "PASS"
+    },
+    {
+      "name": "property search does not disclose an unrelated owner",
+      "result": "PASS"
+    },
+    {
+      "name": "submission without a validated attachment is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "valid file bytes are verified and persisted",
+      "result": "PASS"
+    },
+    {
+      "name": "file extension/MIME mismatch rejected by real content",
+      "result": "PASS"
+    },
+    {
+      "name": "draft permits deletion of invalid current-run attachment",
+      "result": "PASS"
+    },
+    {
+      "name": "owner receives a short-lived private preview URL",
+      "result": "PASS"
+    },
+    {
+      "name": "IDOR denies private attachment URL",
+      "result": "PASS"
+    },
+    {
+      "name": "direct Storage request cannot read another account's object",
+      "result": "PASS"
+    },
+    {
+      "name": "manual property is saved as pending snapshot without catalog mutation",
+      "result": "PASS"
+    },
+    {
+      "name": "manual property leaves catalog row count unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "manual cadastral validation rejects non-25-digit input",
+      "result": "PASS"
+    },
+    {
+      "name": "submission atomic effects start at zero before submission",
+      "result": "PASS"
+    },
+    {
+      "name": "rollback fixture has a validated attachment",
+      "result": "PASS"
+    },
+    {
+      "name": "late Outbox failure surfaces as a failed submit",
+      "result": "PASS",
+      "detail": {
+        "status": 500,
+        "error": "internal_error"
+      }
+    },
+    {
+      "name": "rollback leaves draft and no partial effects",
+      "result": "PASS",
+      "detail": {
+        "administrative_state": "DRAFT",
+        "local_folio": null,
+        "obligations": 0,
+        "submit_actions": 0,
+        "outbox_events": 0,
+        "notifications": 0,
+        "case_refs": 0
+      }
+    },
+    {
+      "name": "concurrent duplicate submission returns one folio",
+      "result": "FAIL"
+    },
+    {
+      "name": "smoke execution",
+      "result": "FAIL",
+      "detail": "Assertion failed: concurrent duplicate submission returns one folio"
+    }
+  ],
+  "fixture_ids": {
+    "run_id": "fa18262f-c0bc-42a2-a821-47772bd114d6",
+    "email": "m03-fa18262f-c0bc-42a2-a821-47772bd114d6@example.com",
+    "auth_user_id": "34a381db-797a-404c-8633-c49dd5ddce8c",
+    "natural_person_id": "1013b3fb-f949-46c7-ab55-78f119d6a052",
+    "legal_person_id": "c0882b08-a342-4a83-ad84-8d222226aa9b",
+    "catalog_property_id": "0e148804-d6ba-4e44-9230-c95efd21cfb1",
+    "catalog_application_id": "ef76f4e7-5fa8-470c-a426-6e368bc5b707",
+    "manual_application_id": "46beea51-206f-4fea-b723-344e033a3af6",
+    "folios": []
+  },
+  "result": "FAIL",
+  "failure": "Assertion failed: concurrent duplicate submission returns one folio"
+}

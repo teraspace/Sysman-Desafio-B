@@ -1,8 +1,10 @@
 # Plan de ejecución — MISSION_03_CITIZEN
 
-**Estado:** autorizado por el usuario el 2026-12-07; ejecución en curso. La autorización no equivale a aprobación de BA, Sysman ni alcaldía.
+**Estado:** autorización del usuario ejecutada y cierre experimental en `62ff259`. Resultados y límites: [`MISSION_03_RESULTS.md`](MISSION_03_RESULTS.md). La autorización no equivale a aprobación de BA, Sysman ni alcaldía. MISSION_04 sigue pendiente de autorización explícita.
 
 ## Evidencia de partida
+
+Los puntos siguientes describen el estado leído al preparar el plan, no el estado final de MISSION_03.
 
 - **Observado en Git:** M2 está en `525292d` (`feat: complete Mission 02 foundation`); la aprobación M3 proviene de `docs/source/MISSION_03_APPROVAL_2026-12-07.txt`.
 - **Observado en código:** el Worker solo expone `/api/health`; hay verificación JWT asimétrica por JWKS, Unit of Work PostgreSQL, esquema de dominio base y Storage privado. OpenAPI aún no incluye perfil ni retiro de anexos.

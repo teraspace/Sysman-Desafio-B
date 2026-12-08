@@ -1,0 +1,42 @@
+{
+  "observed_at": "2026-12-08T05:05:27.115Z",
+  "fixture_run_id": "090fcb40-eb44-4bab-93a1-7ed27d165733",
+  "environment": "Challenge B isolated local Supabase stack",
+  "checks": [
+    {
+      "attempt": 1,
+      "status": 200,
+      "items": 2,
+      "error": null,
+      "duration_ms": 248
+    },
+    {
+      "attempt": 2,
+      "status": 200,
+      "items": 2,
+      "error": null,
+      "duration_ms": 28
+    },
+    {
+      "attempt": 3,
+      "status": 200,
+      "items": 2,
+      "error": null,
+      "duration_ms": 28
+    },
+    {
+      "attempt": 4,
+      "status": 200,
+      "items": 2,
+      "error": null,
+      "duration_ms": 22
+    },
+    {
+      "attempt": 5,
+      "status": 200,
+      "items": 2,
+      "error": null,
+      "duration_ms": 29
+    }
+  ]
+}
