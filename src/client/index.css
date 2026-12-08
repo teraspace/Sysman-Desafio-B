@@ -29,3 +29,41 @@ body {
   min-height: 100vh;
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
+
+.officer-certificate {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+
+  body {
+    min-width: 0;
+    min-height: 0;
+    background: white !important;
+  }
+
+  .officer-page > header {
+    display: none !important;
+  }
+
+  .officer-page > main {
+    display: contents !important;
+  }
+
+  .officer-detail > :not(.officer-certificate) {
+    display: none !important;
+  }
+
+  .officer-certificate {
+    display: block !important;
+    width: 100%;
+    color: #0f172a;
+    background: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+  }
+}

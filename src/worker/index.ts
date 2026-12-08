@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { citizenApi } from "@/worker/citizen";
+import { officerApi } from "@/worker/officer";
 import type { HyperdriveBinding } from "@/server/db/pool";
+import type { VerifiedIdentity } from "@/security/supabase-jwt";
 
 type WorkerEnv = {
   Bindings: {
@@ -11,6 +13,7 @@ type WorkerEnv = {
     SUPABASE_ALLOW_HS256_LOOKUP?: string;
     CITIZEN_DEBUG?: string;
   };
+  Variables: { identity: VerifiedIdentity; accessToken: string };
 };
 
 export const app = new Hono<WorkerEnv>();
@@ -29,6 +32,7 @@ app.get("/api/config", (context) => {
   return context.json({ supabase_url: env.SUPABASE_URL, supabase_anon_key: env.SUPABASE_ANON_KEY });
 });
 
+app.route("/api/v1/officer", officerApi);
 app.route("/api/v1", citizenApi);
 
 app.notFound((context) => context.json({ error: "not_found" }, 404));

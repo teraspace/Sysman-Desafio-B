@@ -25,7 +25,8 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/client/components/ui/button";
-import { apiRequest } from "@/client/lib/api";
+import { ApiFailure, apiRequest } from "@/client/lib/api";
+import { OfficerPortal, type OfficerSession } from "@/client/Officer";
 
 type Person = {
   person_id: string;
@@ -727,17 +728,197 @@ function loadCitizenDashboard(supabase: SupabaseClient) {
   ]);
 }
 
+type CitizenTracking = {
+  application_id: string;
+  local_folio: string | null;
+  administrative_state: string;
+  obligation_state: string;
+  review_started_at: string | null;
+  reviewed_at: string | null;
+  resolved_at: string | null;
+  actions: Array<{
+    action: string;
+    to_state: string;
+    reason: string | null;
+    occurred_at: string;
+  }>;
+};
+
+function ApplicationTracking({
+  supabase,
+  applicationId,
+  onBack,
+  onLogout,
+}: {
+  supabase: SupabaseClient;
+  applicationId: string;
+  onBack: () => void;
+  onLogout: () => void;
+}) {
+  const [application, setApplication] = useState<CitizenTracking | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    void apiRequest<CitizenTracking>(supabase, `/applications/${applicationId}`)
+      .then((result) => {
+        if (active) setApplication(result);
+      })
+      .catch((reason: unknown) => {
+        if (active)
+          setError(reason instanceof Error ? reason.message : "No se pudo cargar el seguimiento.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [applicationId, supabase]);
+
+  const date = (value: string | null) =>
+    value
+      ? new Intl.DateTimeFormat("es-CO", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "America/Bogota",
+        }).format(new Date(value))
+      : "Pendiente";
+  const labels: Record<string, string> = {
+    SUBMIT: "Solicitud radicada",
+    START_REVIEW: "Revisión iniciada",
+    APPROVE: "Solicitud aprobada",
+    REJECT: "Solicitud rechazada",
+  };
+
+  if (error)
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
+        <Notice tone="red">{error}</Notice>
+        <Button className="mt-5 rounded-xl" onClick={onBack}>
+          Volver al portal
+        </Button>
+      </main>
+    );
+  if (!application)
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
+        <Spinner label="Cargando el seguimiento de tu solicitud" />
+      </main>
+    );
+
+  const rejection = application.actions.find((action) => action.action === "REJECT");
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-8">
+          <div>
+            <p className="text-sm font-semibold text-slate-950">Seguimiento de solicitud</p>
+            <p className="text-xs text-slate-500">Portal municipal de demostración</p>
+          </div>
+          <button
+            aria-label="Cerrar sesión"
+            onClick={onLogout}
+            className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
+        <button
+          onClick={onBack}
+          className="mb-5 text-sm font-medium text-sky-700 hover:text-sky-900"
+        >
+          ← Volver a mis solicitudes
+        </button>
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Radicado local
+              </p>
+              <h1 className="mt-1 text-2xl font-semibold text-slate-950">
+                {application.local_folio ?? "Solicitud"}
+              </h1>
+            </div>
+            <StatusBadge value={application.administrative_state} />
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-xs text-slate-500">Estado del trámite</p>
+              <p className="mt-1 font-semibold text-slate-900">
+                {application.administrative_state}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-xs text-slate-500">Obligación</p>
+              <p className="mt-1 font-semibold text-slate-900">{application.obligation_state}</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-xs text-slate-500">Fecha de resolución</p>
+              <p className="mt-1 font-semibold text-slate-900">{date(application.resolved_at)}</p>
+            </div>
+          </div>
+          {rejection && (
+            <div
+              className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-5"
+              data-testid="citizen-rejection-reason"
+            >
+              <p className="font-semibold text-rose-950">Motivo informado</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-rose-900">
+                {rejection.reason}
+              </p>
+            </div>
+          )}
+          {application.administrative_state === "APPROVED" && (
+            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+              <p className="font-semibold text-emerald-950">
+                La solicitud aparece aprobada en el entorno de demostración.
+              </p>
+              <p className="mt-1 text-sm text-emerald-900">
+                Fecha: {date(application.resolved_at)}. Esta constancia no tiene validez jurídica.
+              </p>
+            </div>
+          )}
+          <div className="mt-8">
+            <h2 className="text-lg font-semibold text-slate-950">Historial</h2>
+            <ol className="mt-4 space-y-4">
+              {application.actions.map((action, index) => (
+                <li
+                  key={`${action.action}-${action.occurred_at}-${index}`}
+                  className="flex gap-3 rounded-2xl border border-slate-100 p-4"
+                >
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-sky-700" />
+                  <div>
+                    <p className="font-medium text-slate-900">
+                      {labels[action.action] ?? action.to_state}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-500">{date(action.occurred_at)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p className="mt-7 text-xs leading-5 text-slate-500">
+            La aprobación, el rechazo y el radicado se muestran como resultados del prototipo local
+            ficticio; no reemplazan una decisión oficial.
+          </p>
+        </section>
+      </main>
+    </div>
+  );
+}
+
 function CitizenDashboard({
   supabase,
   profile,
   onNew,
   onResume,
+  onTrack,
   onLogout,
 }: {
   supabase: SupabaseClient;
   profile: Person[];
   onNew: () => void;
   onResume: (applicationId: string) => void;
+  onTrack: (applicationId: string) => void;
   onLogout: () => void;
 }) {
   const [applications, setApplications] = useState<ApplicationSummary[]>([]);
@@ -916,7 +1097,11 @@ function CitizenDashboard({
                     key={application.application_id}
                     type="button"
                     data-testid={`application-${application.administrative_state.toLowerCase()}`}
-                    onClick={() => onResume(application.application_id)}
+                    onClick={() =>
+                      application.administrative_state === "DRAFT"
+                        ? onResume(application.application_id)
+                        : onTrack(application.application_id)
+                    }
                     className="flex w-full flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-sky-300 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex items-start gap-4">
@@ -2124,6 +2309,10 @@ export function App() {
   const [profileError, setProfileError] = useState<string | null>(null);
   const [wizardMode, setWizardMode] = useState(false);
   const [resumeId, setResumeId] = useState<string | null>(null);
+  const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [officerSession, setOfficerSession] = useState<OfficerSession | null>(null);
+  const [officerCheckedSubject, setOfficerCheckedSubject] = useState<string | null>(null);
+  const [officerLookupError, setOfficerLookupError] = useState<string | null>(null);
   const [submittedFolio, setSubmittedFolio] = useState<string | null>(null);
 
   useEffect(() => {
@@ -2161,6 +2350,9 @@ export function App() {
       if (!current) {
         setProfile([]);
         setLoadedProfileSubject(null);
+        setOfficerSession(null);
+        setOfficerCheckedSubject(null);
+        setOfficerLookupError(null);
       }
       setProfileError(null);
     });
@@ -2188,11 +2380,42 @@ export function App() {
     };
   }, [supabase, session]);
 
+  useEffect(() => {
+    if (!supabase || !session || officerCheckedSubject === session.user.id) return;
+    let active = true;
+    void apiRequest<OfficerSession>(supabase, "/officer/session")
+      .then((result) => {
+        if (active) {
+          setOfficerSession(result);
+          setOfficerCheckedSubject(session.user.id);
+          setOfficerLookupError(null);
+        }
+      })
+      .catch((reason: unknown) => {
+        if (!active) return;
+        if (reason instanceof ApiFailure && reason.status === 403) {
+          setOfficerSession(null);
+          setOfficerCheckedSubject(session.user.id);
+          setOfficerLookupError(null);
+        } else {
+          setOfficerLookupError(
+            reason instanceof Error ? reason.message : "No se pudo verificar el acceso.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [officerCheckedSubject, session, supabase]);
+
   const profileLoading = Boolean(
     session && loadedProfileSubject !== session.user.id && !profileError,
   );
+  const officerLoading = Boolean(
+    session && officerCheckedSubject !== session.user.id && !officerLookupError,
+  );
   const canContinue = useMemo(() => Boolean(supabase && session), [supabase, session]);
-  if (loading || (canContinue && profileLoading))
+  if (loading || (canContinue && (profileLoading || officerLoading)))
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
         <Spinner label="Preparando tu espacio ciudadano" />
@@ -2219,6 +2442,49 @@ export function App() {
         }
       />
     );
+  if (officerLookupError)
+    return (
+      <main className="mx-auto max-w-2xl px-5 py-16">
+        <Notice tone="red">{officerLookupError}</Notice>
+        <Button className="mt-4" onClick={() => void supabase.auth.signOut()}>
+          Cerrar sesión
+        </Button>
+      </main>
+    );
+  if (officerSession) {
+    if (!window.location.pathname.startsWith("/officer"))
+      window.history.replaceState({}, "", "/officer");
+    return (
+      <OfficerPortal
+        supabase={supabase}
+        officer={officerSession}
+        onLogout={() => void supabase.auth.signOut()}
+      />
+    );
+  }
+  if (window.location.pathname.startsWith("/officer"))
+    return (
+      <main className="mx-auto max-w-xl px-5 py-20 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+          <h1 className="text-xl font-semibold text-slate-950">Acceso restringido</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            Esta cuenta no tiene una asignación municipal activa de funcionario.
+          </p>
+          <a
+            href="/"
+            className="mt-6 inline-flex rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            Volver al portal ciudadano
+          </a>
+          <button
+            onClick={() => void supabase.auth.signOut()}
+            className="ml-3 rounded-xl border border-slate-200 px-4 py-2.5 text-sm"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </main>
+    );
   if (profileError)
     return (
       <main className="mx-auto max-w-2xl px-5 py-16">
@@ -2238,6 +2504,15 @@ export function App() {
             setProfile(result.items),
           )
         }
+      />
+    );
+  if (trackingId)
+    return (
+      <ApplicationTracking
+        supabase={supabase}
+        applicationId={trackingId}
+        onBack={() => setTrackingId(null)}
+        onLogout={() => void supabase.auth.signOut()}
       />
     );
   if (submittedFolio)
@@ -2276,6 +2551,7 @@ export function App() {
         setResumeId(id);
         setWizardMode(true);
       }}
+      onTrack={(id) => setTrackingId(id)}
       onLogout={() => void supabase.auth.signOut()}
     />
   );

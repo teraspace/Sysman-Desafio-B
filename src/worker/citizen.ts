@@ -757,7 +757,8 @@ api.get("/applications/:applicationId", async (context) => {
       `SELECT app.id AS application_id, app.applicant_person_id, app.property_id,
         app.local_folio, app.administrative_state, app.obligation_state,
         app.reconciliation_state, coalesce(reference.sync_state, 'NOT_QUEUED') AS sync_state,
-        app.created_at, app.submitted_at, detail.property_type, detail.current_use,
+        app.created_at, app.submitted_at, app.review_started_at, app.reviewed_at, app.resolved_at,
+        detail.property_type, detail.current_use,
         detail.modification_type, detail.description, detail.existing_area_m2,
         detail.intervention_area_m2, detail.affects_structure, detail.changes_built_area,
         detail.justification, snapshot.source AS property_source, snapshot.address,
@@ -791,7 +792,20 @@ api.get("/applications/:applicationId", async (context) => {
        FROM public.attachments attachment WHERE attachment.application_id = $1 ORDER BY attachment.created_at`,
       [applicationId],
     );
-    return context.json({ ...application, attachments: attachments.rows });
+    const history = await transaction.query(
+      `SELECT action, from_state, to_state, reason, occurred_at
+       FROM public.administrative_actions
+       WHERE application_id = $1 AND action IN ('SUBMIT', 'START_REVIEW', 'APPROVE', 'REJECT')
+       ORDER BY occurred_at, id`,
+      [applicationId],
+    );
+    return context.json(
+      { ...application, attachments: attachments.rows, actions: history.rows },
+      200,
+      {
+        "Cache-Control": "no-store",
+      },
+    );
   });
 });
 

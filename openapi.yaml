@@ -23,7 +23,7 @@ paths:
       operationId: getCitizenProfile
       summary: Consultar personas propias o representadas explícitamente
       responses:
-        '200':
+        "200":
           description: Personas autorizadas para la cuenta autenticada.
           content:
             application/json:
@@ -31,8 +31,8 @@ paths:
                 type: object
                 required: [items]
                 properties:
-                  items: { type: array, items: { $ref: '#/components/schemas/CitizenPerson' } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+                  items: { type: array, items: { $ref: "#/components/schemas/CitizenPerson" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [citizen]
       operationId: registerCitizenProfile
@@ -41,12 +41,12 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/CitizenProfileInput' }
+            schema: { $ref: "#/components/schemas/CitizenProfileInput" }
       responses:
-        '201': { description: Perfil propio creado; la representación jurídica es sintética. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+        "201": { description: Perfil propio creado; la representación jurídica es sintética. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
   /properties:
     get:
       tags: [citizen]
@@ -62,7 +62,7 @@ paths:
           required: true
           schema: { type: string, enum: [cadastral_code, registry_number, linked_person] }
       responses:
-        '200':
+        "200":
           description: Resultados mínimos sin exponer titulares ajenos.
           content:
             application/json:
@@ -72,19 +72,19 @@ paths:
                 properties:
                   items:
                     type: array
-                    items: { $ref: '#/components/schemas/PropertySummary' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+                    items: { $ref: "#/components/schemas/PropertySummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
   /applications:
     get:
       tags: [citizen]
       operationId: listApplications
       summary: Listar solicitudes propias o representadas explícitamente
       parameters:
-        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: "#/components/parameters/Cursor" }
       responses:
-        '200':
+        "200":
           description: Página de solicitudes autorizadas.
           content:
             application/json:
@@ -94,9 +94,9 @@ paths:
                 properties:
                   items:
                     type: array
-                    items: { $ref: '#/components/schemas/ApplicationSummary' }
-                  next_cursor: { type: [string, 'null'] }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+                    items: { $ref: "#/components/schemas/ApplicationSummary" }
+                  next_cursor: { type: [string, "null"] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [citizen]
       operationId: createDraft
@@ -105,39 +105,39 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/DraftInput' }
+            schema: { $ref: "#/components/schemas/DraftInput" }
       responses:
-        '201':
+        "201":
           description: Borrador creado.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ApplicationSummary' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+              schema: { $ref: "#/components/schemas/ApplicationSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
   /notifications:
     get:
       tags: [citizen]
       operationId: listCitizenNotifications
       summary: Consultar notificaciones propias
       responses:
-        '200': { description: Notificaciones persistidas de la cuenta autenticada. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        "200": { description: Notificaciones persistidas de la cuenta autenticada. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /applications/{applicationId}:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     get:
       tags: [citizen]
       operationId: getApplication
       summary: Consultar solicitud y estados separados
       responses:
-        '200':
+        "200":
           description: Solicitud visible al actor.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ApplicationDetail' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+              schema: { $ref: "#/components/schemas/ApplicationDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       tags: [citizen]
       operationId: updateDraft
@@ -146,35 +146,35 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/DraftInput' }
+            schema: { $ref: "#/components/schemas/DraftInput" }
       responses:
-        '200': { description: Borrador actualizado antes de radicar. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        "200": { description: Borrador actualizado antes de radicar. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /applications/{applicationId}/submit:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     post:
       tags: [citizen]
       operationId: submitApplication
       summary: Radicar localmente con commit atómico
       parameters:
-        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
       responses:
-        '201':
+        "201":
           description: Radicado local, obligación, acción inicial y Outbox confirmados juntos.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SubmissionResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+              schema: { $ref: "#/components/schemas/SubmissionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
   /applications/{applicationId}/attachments/upload-intents:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     post:
       tags: [citizen]
       operationId: createAttachmentUploadIntent
@@ -188,10 +188,11 @@ paths:
               required: [filename, declared_content_type, size_bytes]
               properties:
                 filename: { type: string, maxLength: 120 }
-                declared_content_type: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+                declared_content_type:
+                  { type: string, enum: [application/pdf, image/jpeg, image/png] }
                 size_bytes: { type: integer, minimum: 1, maximum: 5242880 }
       responses:
-        '201':
+        "201":
           description: URL firmada de corta duración y metadata de intento; no es URL pública.
           content:
             application/json:
@@ -201,15 +202,19 @@ paths:
                 properties:
                   attachment_id: { type: string, format: uuid }
                   path: { type: string }
-                  upload_token: { type: string, description: Token temporal de subida; no registrar ni persistir en cliente. }
+                  upload_token:
+                    {
+                      type: string,
+                      description: Token temporal de subida; no registrar ni persistir en cliente.,
+                    }
                   expires_at: { type: string, format: date-time }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '413': { description: Límite de tamaño superado. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { description: Límite de tamaño superado. }
   /applications/{applicationId}/attachments/{attachmentId}/complete:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
       - name: attachmentId
         in: path
         required: true
@@ -219,15 +224,15 @@ paths:
       operationId: completeAttachmentUpload
       summary: Verificar y asociar archivo subido
       responses:
-        '200': { description: Metadata validada; el contenido real se comprueba en servidor. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '415': { description: Tipo real no admitido. }
+        "200": { description: Metadata validada; el contenido real se comprueba en servidor. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "415": { description: Tipo real no admitido. }
   /applications/{applicationId}/attachments/{attachmentId}:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
       - name: attachmentId
         in: path
         required: true
@@ -237,43 +242,127 @@ paths:
       operationId: deleteDraftAttachment
       summary: Retirar anexo de un borrador propio
       responses:
-        '204': { description: Anexo retirado mientras la solicitud sigue en DRAFT. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        "204": { description: Anexo retirado mientras la solicitud sigue en DRAFT. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /officer/session:
+    get:
+      tags: [officer]
+      operationId: getOfficerSession
+      summary: Consultar identidad y ámbito municipal activo del funcionario
+      responses:
+        "200":
+          description: Sesión de funcionario ya autenticado y asignado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficerSession" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /officer/summary:
+    get:
+      tags: [officer]
+      operationId: getOfficerSummary
+      summary: Contadores persistidos del ámbito asignado, sin borradores
+      responses:
+        "200":
+          description: Conteos por estado administrativo del ámbito autorizado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { $ref: "#/components/schemas/OfficerSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /officer/applications:
     get:
       tags: [officer]
       operationId: listOfficerApplications
       summary: Bandeja paginada del ámbito asignado
       parameters:
-        - { $ref: '#/components/parameters/Cursor' }
         - name: state
           in: query
           schema: { type: string, enum: [SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED] }
+        - name: q
+          in: query
+          description: Busca por radicado, documento o identificador/dirección del predio.
+          schema: { type: string, maxLength: 160 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
       responses:
-        '200': { description: Solicitudes limitadas por ámbito/rol. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        "200":
+          description: Solicitudes presentadas limitadas por rol/ámbito y con paginación.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficerApplicationPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /officer/applications/{applicationId}:
+    parameters:
+      - { $ref: "#/components/parameters/ApplicationId" }
+    get:
+      tags: [officer]
+      operationId: getOfficerApplication
+      summary: Leer snapshots, finanzas, anexos e historial sin cambiar estado
+      responses:
+        "200":
+          description: Detalle visible para el ámbito municipal del funcionario.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item]
+                properties:
+                  item: { $ref: "#/components/schemas/OfficerApplicationDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /officer/applications/{applicationId}/attachments/{attachmentId}/download:
+    parameters:
+      - { $ref: "#/components/parameters/ApplicationId" }
+      - name: attachmentId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [officer]
+      operationId: createOfficerAttachmentLink
+      summary: Emitir enlace firmado de 60 segundos para un anexo privado autorizado
+      responses:
+        "200":
+          description: Enlace temporal; el bucket y el objeto permanecen privados.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedAttachmentLink" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { description: Storage no disponible para crear el enlace temporal. }
   /officer/applications/{applicationId}/review:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     post:
       tags: [officer]
       operationId: startReview
       summary: Iniciar revisión; no se dispara al abrir detalle
       parameters:
-        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
       responses:
-        '200': { description: UNDER_REVIEW con review_started_at y acción auditados. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { description: Obligación no satisfecha o discrepancia bloqueante. }
+        "200": { description: UNDER_REVIEW con review_started_at y acción auditados. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { description: Obligación no satisfecha o discrepancia bloqueante. }
   /officer/applications/{applicationId}/property-review:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     post:
       tags: [officer]
       operationId: recordPropertyReview
@@ -282,38 +371,47 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/PropertyReviewInput' }
+            schema: { $ref: "#/components/schemas/OfficerReviewInput" }
       responses:
-        '200': { description: Checklist/resultado y actor registrados. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+        "200": { description: Checklist/resultado y actor registrados. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
   /officer/applications/{applicationId}/approve:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     post:
       tags: [officer]
       operationId: approveApplication
       summary: Aprobar tras completar revisión humana requerida
       parameters:
-        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                observations: { type: [string, "null"], maxLength: 2000 }
       responses:
-        '200': { description: APPROVED, reviewed_at, resolved_at y actuación persistidos atómicamente. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { description: Checklist incompleto o predio manual sin verificar. }
+        "200":
+          { description: APPROVED, reviewed_at, resolved_at y actuación persistidos atómicamente. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { description: Checklist incompleto o predio manual sin verificar. }
   /officer/applications/{applicationId}/reject:
     parameters:
-      - { $ref: '#/components/parameters/ApplicationId' }
+      - { $ref: "#/components/parameters/ApplicationId" }
     post:
       tags: [officer]
       operationId: rejectApplication
       summary: Rechazar con motivo requerido
       parameters:
-        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
       requestBody:
         required: true
         content:
@@ -324,12 +422,12 @@ paths:
               properties:
                 reason: { type: string, minLength: 1, maxLength: 2000 }
       responses:
-        '200': { description: REJECTED, tiempos finales y actuación persistidos atómicamente. }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+        "200": { description: REJECTED, tiempos finales y actuación persistidos atómicamente. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
   /webhooks/payments/{provider}:
     parameters:
       - name: provider
@@ -346,9 +444,9 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/PaymentWebhook' }
+            schema: { $ref: "#/components/schemas/PaymentWebhook" }
       responses:
-        '200':
+        "200":
           description: Evento aceptado, duplicado o guardado como discrepancia después del commit.
           content:
             application/json:
@@ -357,9 +455,9 @@ paths:
                 required: [outcome]
                 properties:
                   outcome: { type: string, enum: [accepted, duplicate, financial_exception] }
-        '401': { description: Firma ausente/inválida. }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/InvalidInput' }
+        "401": { description: Firma ausente/inválida. }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
 components:
   securitySchemes:
     bearerAuth:
@@ -399,13 +497,85 @@ components:
     InvalidInput:
       description: Entrada inválida o regla de dominio no satisfecha.
   schemas:
+    OfficerSession:
+      type: object
+      required: [role, identity_id, display_name, municipal_scope_code]
+      properties:
+        role: { type: string, const: OFFICER }
+        identity_id: { type: string, format: uuid }
+        display_name: { type: string, maxLength: 160 }
+        municipal_scope_code: { type: string, maxLength: 40 }
+    OfficerSummary:
+      type: object
+      required: [submitted, under_review, approved, rejected]
+      properties:
+        submitted: { type: string, pattern: "^[0-9]+$" }
+        under_review: { type: string, pattern: "^[0-9]+$" }
+        approved: { type: string, pattern: "^[0-9]+$" }
+        rejected: { type: string, pattern: "^[0-9]+$" }
+    OfficerQueueItem:
+      type: object
+      required: [application_id, administrative_state, applicant_name, property_address]
+      properties:
+        application_id: { type: string, format: uuid }
+        local_folio: { type: [string, "null"] }
+        administrative_state: { type: string, enum: [SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED] }
+        obligation_state: { type: string }
+        reconciliation_state: { type: string }
+        financial_state: { type: [string, "null"] }
+        created_at: { type: string, format: date-time }
+        submitted_at: { type: [string, "null"], format: date-time }
+        review_started_at: { type: [string, "null"], format: date-time }
+        assigned_officer_name: { type: [string, "null"] }
+        applicant_name: { type: string }
+        applicant_document: { type: string }
+        property_address: { type: string }
+        cadastral_code: { type: [string, "null"] }
+        registry_number: { type: [string, "null"] }
+        modification_type: { type: string }
+    OfficerApplicationPage:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/OfficerQueueItem" } }
+        page: { type: integer, minimum: 1 }
+        page_size: { type: integer, minimum: 1, maximum: 50 }
+        total: { type: integer, minimum: 0 }
+    OfficerApplicationDetail:
+      type: object
+      required: [application_id, administrative_state, applicant_name, actions, attachments]
+      properties:
+        application_id: { type: string, format: uuid }
+        local_folio: { type: [string, "null"] }
+        municipal_scope_code: { type: string }
+        administrative_state:
+          { type: string, enum: [DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED] }
+        obligation_state: { type: string }
+        reconciliation_state: { type: string }
+        submitted_at: { type: [string, "null"], format: date-time }
+        review_started_at: { type: [string, "null"], format: date-time }
+        reviewed_at: { type: [string, "null"], format: date-time }
+        resolved_at: { type: [string, "null"], format: date-time }
+        applicant_name: { type: string }
+        applicant_document: { type: string }
+        property_address: { type: string }
+        modification_type: { type: string }
+        actions: { type: array, items: { type: object, additionalProperties: true } }
+        attachments: { type: array, items: { type: object, additionalProperties: true } }
+    SignedAttachmentLink:
+      type: object
+      required: [url, expires_in]
+      properties:
+        url: { type: string, format: uri }
+        expires_in: { type: integer, const: 60 }
     CitizenProfileInput:
       type: object
       required: [natural]
       properties:
         natural:
           type: object
-          required: [given_names, family_names, document_type, document_number, email, phone, address]
+          required:
+            [given_names, family_names, document_type, document_number, email, phone, address]
           properties:
             given_names: { type: string, minLength: 1, maxLength: 100 }
             family_names: { type: string, minLength: 1, maxLength: 100 }
@@ -427,9 +597,9 @@ components:
         person_id: { type: string, format: uuid }
         person_kind: { type: string, enum: [NATURAL, LEGAL] }
         display_name: { type: string, maxLength: 160 }
-        contact_email: { type: [string, 'null'], format: email }
-        contact_phone: { type: [string, 'null'] }
-        contact_address: { type: [string, 'null'] }
+        contact_email: { type: [string, "null"], format: email }
+        contact_phone: { type: [string, "null"] }
+        contact_address: { type: [string, "null"] }
         basis: { type: string, enum: [SELF, SYNTHETIC_REPRESENTATION] }
         documents:
           type: array
@@ -445,8 +615,8 @@ components:
       properties:
         property_id: { type: string, format: uuid }
         address: { type: string, maxLength: 180 }
-        cadastral_code: { type: [string, 'null'], pattern: '^[0-9]{25}$' }
-        registry_number: { type: [string, 'null'], maxLength: 80 }
+        cadastral_code: { type: [string, "null"], pattern: "^[0-9]{25}$" }
+        registry_number: { type: [string, "null"], maxLength: 80 }
         source: { type: string, enum: [catalog, manual_declaration] }
         verification_state: { type: string, enum: [verified_in_demo_catalog, pending_human_review] }
     DraftInput:
@@ -454,12 +624,13 @@ components:
       required: [applicant_person_id, property_source, declared_relation, intervention]
       properties:
         applicant_person_id: { type: string, format: uuid }
-        property_id: { type: [string, 'null'], format: uuid }
+        property_id: { type: [string, "null"], format: uuid }
         property_source: { type: string, enum: [catalog, manual_declaration] }
-        declared_relation: { type: string, enum: [owner, co_owner, authorized_representative, other] }
-        other_relation_detail: { type: [string, 'null'], maxLength: 240 }
+        declared_relation:
+          { type: string, enum: [owner, co_owner, authorized_representative, other] }
+        other_relation_detail: { type: [string, "null"], maxLength: 240 }
         manual_property:
-          type: [object, 'null']
+          type: [object, "null"]
           required: [address, identifier_type, identifier_value]
           properties:
             address: { type: string, minLength: 1, maxLength: 180 }
@@ -471,62 +642,94 @@ components:
           properties:
             property_type: { type: string, maxLength: 80 }
             current_use: { type: string, maxLength: 80 }
-            modification_type: { type: string, enum: [remodeling, interior_layout, facade, structural, extension, other] }
+            modification_type:
+              {
+                type: string,
+                enum: [remodeling, interior_layout, facade, structural, extension, other],
+              }
             description: { type: string, maxLength: 4000 }
-            existing_area_m2: { type: [number, 'null'], minimum: 0 }
-            intervention_area_m2: { type: [number, 'null'], minimum: 0 }
+            existing_area_m2: { type: [number, "null"], minimum: 0 }
+            intervention_area_m2: { type: [number, "null"], minimum: 0 }
             affects_structure: { type: boolean }
             changes_built_area: { type: boolean }
             justification: { type: string, minLength: 1, maxLength: 2000 }
         truth_confirmed: { type: boolean, default: false }
     ApplicationSummary:
       type: object
-      required: [application_id, administrative_state, obligation_state, reconciliation_state, sync_state, created_at]
+      required:
+        [
+          application_id,
+          administrative_state,
+          obligation_state,
+          reconciliation_state,
+          sync_state,
+          created_at,
+        ]
       properties:
         application_id: { type: string, format: uuid }
-        local_folio: { type: [string, 'null'], pattern: '^MOS-[0-9]{4}-[0-9]{6}$' }
-        administrative_state: { type: string, enum: [DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED] }
+        local_folio: { type: [string, "null"], pattern: "^MOS-[0-9]{4}-[0-9]{6}$" }
+        administrative_state:
+          { type: string, enum: [DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED] }
         obligation_state: { type: string, enum: [NOT_CREATED, OPEN, SATISFIED] }
         reconciliation_state: { type: string, enum: [NOT_STARTED, PENDING, RECONCILED, EXCEPTION] }
-        sync_state: { type: string, enum: [NOT_QUEUED, PENDING, PROCESSING, RETRYABLE, DELIVERED, DEAD_LETTER] }
+        sync_state:
+          {
+            type: string,
+            enum: [NOT_QUEUED, PENDING, PROCESSING, RETRYABLE, DELIVERED, DEAD_LETTER],
+          }
         created_at: { type: string, format: date-time }
     ApplicationDetail:
       allOf:
-        - { $ref: '#/components/schemas/ApplicationSummary' }
+        - { $ref: "#/components/schemas/ApplicationSummary" }
         - type: object
           properties:
-            submitted_at: { type: [string, 'null'], format: date-time }
-            review_started_at: { type: [string, 'null'], format: date-time }
-            reviewed_at: { type: [string, 'null'], format: date-time }
-            resolved_at: { type: [string, 'null'], format: date-time }
+            submitted_at: { type: [string, "null"], format: date-time }
+            review_started_at: { type: [string, "null"], format: date-time }
+            reviewed_at: { type: [string, "null"], format: date-time }
+            resolved_at: { type: [string, "null"], format: date-time }
             property_snapshot: { type: object, additionalProperties: true }
-            declared_relation: { type: string, enum: [owner, co_owner, authorized_representative, other] }
+            declared_relation:
+              { type: string, enum: [owner, co_owner, authorized_representative, other] }
             attachments: { type: array, items: { type: object, additionalProperties: true } }
     SubmissionResult:
       type: object
       required: [application_id, local_folio, administrative_state, obligation]
       properties:
         application_id: { type: string, format: uuid }
-        local_folio: { type: string, pattern: '^MOS-[0-9]{4}-[0-9]{6}$' }
+        local_folio: { type: string, pattern: "^MOS-[0-9]{4}-[0-9]{6}$" }
         administrative_state: { type: string, const: SUBMITTED }
         obligation:
           type: object
           required: [amount_cop, currency, state]
           properties:
-            amount_cop: { type: integer, const: 50000, description: Whole COP pesos, no floating point. }
+            amount_cop:
+              { type: integer, const: 50000, description: Whole COP pesos, no floating point. }
             currency: { type: string, const: COP }
             state: { type: string, const: OPEN }
         sync_state: { type: string, enum: [PENDING, PROCESSING, RETRYABLE, DELIVERED, DEAD_LETTER] }
-        submitted_at: { type: string, format: date-time, description: UTC instant; display in America/Bogota. }
-    PropertyReviewInput:
+        submitted_at:
+          { type: string, format: date-time, description: UTC instant; display in America/Bogota. }
+    OfficerReviewInput:
       type: object
-      required: [identity_checked, declared_relation_checked, evidence_checked]
+      required:
+        - identity_result
+        - relation_result
+        - representation_result
+        - property_result
+        - intervention_result
+        - evidence_result
+        - manual_property_result
       properties:
-        identity_checked: { type: boolean, const: true }
-        declared_relation_checked: { type: boolean, const: true }
-        evidence_checked: { type: boolean, const: true }
-        manual_property_verified: { type: [boolean, 'null'] }
-        conclusion: { type: string, maxLength: 1200 }
+        identity_result: { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY] }
+        relation_result: { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY] }
+        representation_result:
+          { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY, NOT_APPLICABLE] }
+        property_result: { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY] }
+        intervention_result: { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY] }
+        evidence_result: { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY] }
+        manual_property_result:
+          { type: string, enum: [PENDING, SATISFACTORY, NOT_SATISFACTORY, NOT_APPLICABLE] }
+        observations: { type: [string, "null"], maxLength: 2000 }
     PaymentWebhook:
       type: object
       required: [event_id, transaction_id, reference, amount_cop, currency, status, occurred_at]
