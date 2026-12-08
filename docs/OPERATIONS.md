@@ -8,7 +8,7 @@
 - API `/api/*` ejecuta Worker; assets públicos no invocan código Hono. Headers de cache: assets versionados públicos cacheables; API privada `Cache-Control: no-store`.
 - Supabase PostgreSQL/Auth/Storage como servicios externos separados; Hyperdrive con conexión directa a Postgres y login de privilegio mínimo. No usar pooler Supabase detrás de Hyperdrive.
 - Una instancia/proyecto UAT con datos falsos, semilla repetible y plan de reset autorizado. No compartir con producción ni desafío A.
-- La misión no inicia Oracle, PostgreSQL, Colima ni servicios locales.
+- Esta es una propuesta de despliegue. MISSION_05 usó solamente la pila experimental local B; no inició otra instancia, Oracle ni Colima.
 
 ## Cuotas y costos observados
 
@@ -37,4 +37,13 @@ Registrar métricas futuras: requests Worker, CPU p50/p95, SQL por ruta, tx comm
 
 ## Recursos locales
 
-El host 8 GiB y los procesos actuales no se midieron durante MISSION_01. No se levantó PostgreSQL ni Colima. La propuesta de managed services evita iniciar dos motores en el host, pero no equivale a una validación de conectividad/performance.
+El host dispone de 8 GiB. En el E2E MISSION_05 de aprobación la memoria libre fue 29% antes y después; en el de rechazo, 36% antes y 34% después. Ambos respetaron la guarda de abortar bajo 25%. El entorno utilizó una sola pila Supabase/PostgreSQL local B ya activa en 127.0.0.1:23512; no se inició PostgreSQL por separado ni Colima. No se midió capacidad, carga sostenida ni rendimiento cloud.
+
+## Costo y consumo observados en MISSION_05
+
+- **Observado:** cero movimiento financiero real, cero servicios cloud creados y cero nuevas instancias de base de datos.
+- **Observado:** cero tokens/costo de LLM; no se usó un LLM durante la misión.
+- **Observado:** las duraciones anotadas son una muestra sintética local (detalle en MISSION_05_RESULTS.md). No son proyección de cuota Worker/Hyperdrive, benchmark ni SLO.
+- **No medido:** costos de hosting, CPU/DB productivos, correo/SMS, soporte de proveedor y tarifas de integraciones reales. El presupuesto de esta sección sigue siendo una proyección de precios públicos consultados el 2026-12-07, no un gasto ejecutado. Hay que volver a verificar precio y cuota antes de cualquier autorización UAT.
+
+No se contrató servicio ni se generó gasto cloud por esta experimentación local.

@@ -1,6 +1,6 @@
 {
   "mission": "MISSION_04_OFFICER",
-  "observed_at_utc": "2026-12-08T07:59:51.091Z",
+  "observed_at_utc": "2026-12-08T20:11:07.771Z",
   "target": "local Supabase/PostgreSQL B on 127.0.0.1:23512",
   "fixture_accounts": "synthetic local Auth users; credentials and tokens omitted",
   "scenarios": [

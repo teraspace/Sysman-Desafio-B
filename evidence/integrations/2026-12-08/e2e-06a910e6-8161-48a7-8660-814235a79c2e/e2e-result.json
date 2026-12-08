@@ -1,0 +1,42 @@
+{
+  "mission": "MISSION_05_INTEGRATIONS",
+  "scenario": "Citizen signup → filing → simulated payment → municipal/Treasury sync → Officer review/rejection → Citizen reason and certificate",
+  "result": "PASS",
+  "environment": "Challenge B local Supabase/PostgreSQL at 127.0.0.1:23512; synthetic data only",
+  "application_id": "68e895eb-b211-43e5-8d92-4401d60d8b60",
+  "folio": "MOS-2026-000017",
+  "persisted_facts": {
+    "administrative_state": "REJECTED",
+    "reconciliation_state": "RECONCILED",
+    "sync_state": "SYNCED",
+    "delivered_outbox_events": 4,
+    "treasury_receipts": 1
+  },
+  "timings_ms": {
+    "citizen_payment_ms": 80,
+    "initial_dispatch_ms": 304,
+    "officer_start_review_ms": 75,
+    "officer_rejection_ms": 117
+  },
+  "memory_free_percent": {
+    "before": 36,
+    "after": 34,
+    "guard_minimum": 25
+  },
+  "controls": {
+    "financial_or_workflow_states_changed_by_sql": false,
+    "officer_identity_fixture_only": true,
+    "real_gateway_or_external_endpoint": false,
+    "llm_used": false
+  },
+  "screenshots": [
+    "evidence/integrations/2026-12-08/e2e-06a910e6-8161-48a7-8660-814235a79c2e/01-officer-rejected.png",
+    "evidence/integrations/2026-12-08/e2e-06a910e6-8161-48a7-8660-814235a79c2e/02-citizen-rejection-and-reason.png"
+  ],
+  "certificates": [
+    "01-officer-rejection.pdf",
+    "02-citizen-rejection.pdf"
+  ],
+  "credentials_or_tokens_recorded": false,
+  "observed_at_utc": "2026-12-08T20:29:19.357Z"
+}

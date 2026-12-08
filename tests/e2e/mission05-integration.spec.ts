@@ -462,3 +462,210 @@ test("MISSION_05 integrates Citizen payment, municipal and Treasury simulators, 
     await officer.browserContext.close();
   }
 });
+
+test("MISSION_05 rejects a paid Citizen request and returns its reason and certificate", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const memoryBefore = assertMemoryHeadroom();
+  process.loadEnvFile("supabase/.env.local");
+  process.loadEnvFile("supabase/.temp/.env.local.stack");
+  const databaseUrl = process.env.DB_URL ?? "";
+  const appDatabaseUrl = process.env.APP_DATABASE_URL ?? "";
+  if (!databaseUrl || !appDatabaseUrl || !process.env.PAYMENT_WEBHOOK_SECRET) {
+    throw new Error("MISSION_05 E2E requires the prepared local B stack and local webhook secret.");
+  }
+  for (const value of [databaseUrl, appDatabaseUrl]) {
+    const target = new URL(value);
+    if (target.hostname !== "127.0.0.1" || target.port !== "23512") {
+      throw new Error("MISSION_05 E2E refuses a database outside local B at 127.0.0.1:23512.");
+    }
+  }
+
+  const runId = randomUUID();
+  const outputDirectory = resolve(`evidence/integrations/2026-12-08/e2e-${runId}`);
+  mkdirSync(outputDirectory, { recursive: true });
+  const screenshots: string[] = [];
+  const capture = async (name: string, target = page) => {
+    const path = resolve(outputDirectory, name);
+    await target.screenshot({ path, fullPage: true });
+    screenshots.push(path.replace(`${process.cwd()}/`, ""));
+  };
+  const timing: Record<string, number> = {};
+  const citizen = await completeCitizenRequest(page, runId);
+  const { applicationId, folio } = citizen;
+  const officer = await createSyntheticOfficer(browser);
+
+  try {
+    await page.getByRole("button", { name: "Volver a mis solicitudes" }).click();
+    await expect(
+      page.getByTestId("application-submitted").filter({ hasText: folio }),
+    ).toBeVisible();
+    await page.getByTestId("application-submitted").filter({ hasText: folio }).click();
+    await expect(page.getByText("OPEN", { exact: true })).toBeVisible();
+    const paymentStart = performance.now();
+    const paymentResponsePromise = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().includes(`/applications/${applicationId}/payments/simulate`),
+    );
+    await page.getByTestId("simulate-payment").click();
+    const paymentResponse = await paymentResponsePromise;
+    timing.citizen_payment_ms = Math.round(performance.now() - paymentStart);
+    expect(paymentResponse.status()).toBe(200);
+    await expect(page.getByRole("status")).toContainText("Pago simulado confirmado");
+    await expect(page.getByText("SATISFIED", { exact: true })).toBeVisible();
+
+    const dispatchStart = performance.now();
+    const paymentDispatch = JSON.parse(
+      execFileSync(
+        "node",
+        ["scripts/dispatch-outbox.mjs", "--application-id", applicationId, "--limit", "20"],
+        { encoding: "utf8", timeout: 30_000 },
+      ),
+    ) as { delivered: string[]; retryable: { id: string; code: string }[] };
+    timing.initial_dispatch_ms = Math.round(performance.now() - dispatchStart);
+    expect(paymentDispatch.delivered.length).toBeGreaterThanOrEqual(2);
+    expect(paymentDispatch.retryable).toEqual([]);
+
+    const officerPage = await officer.browserContext.newPage();
+    officerPage.setDefaultTimeout(20_000);
+    await officerPage.goto("/");
+    await officerPage.getByPlaceholder("nombre@correo.com").fill(officer.email);
+    await officerPage.getByPlaceholder("Tu contraseña").fill(officer.password);
+    await officerPage.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+    await expect(officerPage.getByRole("heading", { name: "Bandeja de solicitudes" })).toBeVisible({
+      timeout: 30_000,
+    });
+    await officerPage.getByLabel("Filtrar por estado").selectOption("SUBMITTED");
+    await officerPage.getByPlaceholder("Radicado, documento o predio").fill(folio);
+    await officerPage.getByRole("button", { name: "Buscar", exact: true }).click();
+    await officerPage.getByRole("button", { name: folio }).click();
+    await expect(officerPage.getByRole("heading", { name: folio })).toBeVisible();
+    await expect(officerPage.getByText("RECONCILED", { exact: true })).toHaveCount(2);
+    const reviewStart = performance.now();
+    const reviewResponse = officerPage.waitForResponse(
+      (response) => response.request().method() === "POST" && response.url().endsWith("/review"),
+    );
+    await officerPage.getByRole("button", { name: "Iniciar revisión" }).click();
+    expect((await reviewResponse).status()).toBe(200);
+    timing.officer_start_review_ms = Math.round(performance.now() - reviewStart);
+
+    const reason = "El soporte sintético requiere verificación adicional.";
+    await officerPage.getByLabel("Rechazo con motivo obligatorio").fill(reason);
+    const rejectionStart = performance.now();
+    const rejectionResponse = officerPage.waitForResponse(
+      (response) => response.request().method() === "POST" && response.url().endsWith("/reject"),
+    );
+    await officerPage.getByRole("button", { name: "Rechazar solicitud" }).click();
+    expect((await rejectionResponse).status()).toBe(200);
+    timing.officer_rejection_ms = Math.round(performance.now() - rejectionStart);
+    await expect(officerPage.getByTestId("officer-certificate")).toContainText(
+      "Constancia de rechazo",
+    );
+    await expect(officerPage.getByTestId("officer-certificate")).toContainText(reason);
+    await capture("01-officer-rejected.png", officerPage);
+    await officerPage.emulateMedia({ media: "print" });
+    await officerPage.pdf({
+      path: resolve(outputDirectory, "01-officer-rejection.pdf"),
+      format: "A4",
+    });
+    await officerPage.emulateMedia({ media: "screen" });
+
+    const finalDispatch = JSON.parse(
+      execFileSync(
+        "node",
+        ["scripts/dispatch-outbox.mjs", "--application-id", applicationId, "--limit", "20"],
+        { encoding: "utf8", timeout: 30_000 },
+      ),
+    ) as { delivered: string[]; retryable: { id: string; code: string }[] };
+    expect(finalDispatch.delivered.length).toBeGreaterThanOrEqual(1);
+    expect(finalDispatch.retryable).toEqual([]);
+
+    const evidencePool = createPostgresPool(databaseUrl, 1);
+    let finalFacts;
+    try {
+      const connection = await evidencePool.connect();
+      try {
+        await connection.query("BEGIN READ ONLY");
+        const result = await connection.query(
+          `SELECT application.administrative_state, application.reconciliation_state,
+             reference.sync_state,
+             (SELECT count(*)::int FROM public.outbox_events event
+              WHERE event.application_id=application.id AND event.state='DELIVERED') AS delivered_outbox_events,
+             (SELECT count(*)::int FROM integration_sim.treasury_receipts receipt
+              WHERE receipt.obligation_id=obligation.id) AS treasury_receipts
+           FROM public.applications application
+           JOIN public.payment_obligations obligation ON obligation.application_id=application.id
+           LEFT JOIN public.municipal_case_references reference ON reference.application_id=application.id
+           WHERE application.id=$1`,
+          [applicationId],
+        );
+        finalFacts = result.rows[0];
+        await connection.query("COMMIT");
+      } catch (error) {
+        await connection.query("ROLLBACK");
+        throw error;
+      } finally {
+        connection.release();
+      }
+    } finally {
+      await evidencePool.end();
+    }
+    expect(finalFacts).toMatchObject({
+      administrative_state: "REJECTED",
+      reconciliation_state: "RECONCILED",
+      sync_state: "SYNCED",
+      delivered_outbox_events: 4,
+      treasury_receipts: 1,
+    });
+
+    await page.reload();
+    await expect(page.getByTestId("application-rejected").filter({ hasText: folio })).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.getByTestId("application-rejected").filter({ hasText: folio }).click();
+    await expect(page.getByTestId("citizen-rejection-reason")).toContainText(reason);
+    await expect(page.getByTestId("citizen-certificate")).toContainText("Constancia de rechazo");
+    await capture("02-citizen-rejection-and-reason.png");
+    await page.emulateMedia({ media: "print" });
+    await page.pdf({ path: resolve(outputDirectory, "02-citizen-rejection.pdf"), format: "A4" });
+    await page.emulateMedia({ media: "screen" });
+
+    const memoryAfter = assertMemoryHeadroom();
+    writeFileSync(
+      resolve(outputDirectory, "e2e-result.json"),
+      `${JSON.stringify(
+        {
+          mission: "MISSION_05_INTEGRATIONS",
+          scenario:
+            "Citizen signup → filing → simulated payment → municipal/Treasury sync → Officer review/rejection → Citizen reason and certificate",
+          result: "PASS",
+          environment:
+            "Challenge B local Supabase/PostgreSQL at 127.0.0.1:23512; synthetic data only",
+          application_id: applicationId,
+          folio,
+          persisted_facts: finalFacts,
+          timings_ms: timing,
+          memory_free_percent: { before: memoryBefore, after: memoryAfter, guard_minimum: 25 },
+          controls: {
+            financial_or_workflow_states_changed_by_sql: false,
+            officer_identity_fixture_only: true,
+            real_gateway_or_external_endpoint: false,
+            llm_used: false,
+          },
+          screenshots: screenshots.map((path) => path.replace(`${process.cwd()}/`, "")),
+          certificates: ["01-officer-rejection.pdf", "02-citizen-rejection.pdf"],
+          credentials_or_tokens_recorded: false,
+          observed_at_utc: new Date().toISOString(),
+        },
+        null,
+        2,
+      )}\n`,
+      { mode: 0o644 },
+    );
+  } finally {
+    await officer.browserContext.close();
+  }
+});

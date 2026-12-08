@@ -1,0 +1,76 @@
+{
+  "mission": "MISSION_05_INTEGRATIONS",
+  "scenario": "Citizen signup → submitted request → simulated payment/webhook → local municipal and Treasury dispatch → Officer review/approval → Citizen certificate",
+  "result": "PASS",
+  "environment": "Challenge B local Supabase/PostgreSQL at 127.0.0.1:23512; synthetic data only",
+  "application_id": "ff91a0cd-c5fa-4c5c-9eae-08940b357b8c",
+  "folio": "MOS-2026-000014",
+  "fixture_email": "m05-citizen-ea4d5054-73f7-4d0a-ae08-fc001ce558b0@example.test",
+  "payment": {
+    "simulated": true,
+    "outcome": "accepted",
+    "no_real_funds": true
+  },
+  "outbox": {
+    "target": "local-b-23512",
+    "claimed": [
+      "5e5d41a4-807e-4b86-83b3-53951a2b3a5f",
+      "ca304ad2-46cc-4414-a1d2-db47b0593ea7"
+    ],
+    "delivered": [
+      "5e5d41a4-807e-4b86-83b3-53951a2b3a5f",
+      "ca304ad2-46cc-4414-a1d2-db47b0593ea7"
+    ],
+    "retryable": [],
+    "crashed": []
+  },
+  "persisted_facts": {
+    "id": "ff91a0cd-c5fa-4c5c-9eae-08940b357b8c",
+    "local_folio": "MOS-2026-000014",
+    "administrative_state": "APPROVED",
+    "satisfaction_state": "SATISFIED",
+    "reconciliation_state": "RECONCILED",
+    "external_case_id": "MUNI-MOS-2026-000014",
+    "sync_state": "SYNCED",
+    "applied_transactions": 1,
+    "provider_events": 1,
+    "signed_deliveries": 1,
+    "payment_notifications": 1,
+    "delivered_outbox_events": 2,
+    "treasury_state": "RECONCILED",
+    "treasury_reference": "TRSY-D0444EE591D948F28DA8"
+  },
+  "timings_ms": {
+    "citizen_payment_ms": 111,
+    "local_outbox_dispatch_ms": 210,
+    "officer_start_review_ms": 118,
+    "officer_checklist_ms": 80,
+    "officer_approval_ms": 81
+  },
+  "memory_free_percent": {
+    "before": 39,
+    "after": 31,
+    "guard_minimum": 25
+  },
+  "controls": {
+    "financial_states_changed_by_sql": false,
+    "officer_identity_fixture_only": true,
+    "real_gateway_or_external_endpoint": false,
+    "llm_used": false
+  },
+  "screenshots": [
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/01-citizen-submitted.png",
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/02-citizen-payment-confirmed.png",
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/03-citizen-municipal-and-treasury-synced.png",
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/04-officer-paid-municipal-detail.png",
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/05-officer-checklist-ready.png",
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/06-officer-approved.png",
+    "evidence/integrations/2026-12-08/e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0/07-citizen-certificate.png"
+  ],
+  "certificates": [
+    "06-officer-approval.pdf",
+    "07-citizen-certificate.pdf"
+  ],
+  "credentials_or_tokens_recorded": false,
+  "observed_at_utc": "2026-12-08T20:05:32.143Z"
+}

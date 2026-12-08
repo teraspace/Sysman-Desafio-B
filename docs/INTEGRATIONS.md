@@ -1,6 +1,31 @@
-# Contratos de integración — propuesta
+# Contratos de integración — experimento local y propuesta
 
-**Estado:** puertos/adaptadores de un prototipo ficticio. No se conoce API real de Sysman, pasarela, Tesorería o municipio. El contrato REST del portal está en `openapi.yaml`; los conectores externos son interfaces de dominio, no endpoints afirmados existentes.
+**Estado:** se probaron adaptadores simulados en local; las conexiones productivas siguen siendo propuestas. No se conoce API real de Sysman, pasarela, Tesorería o municipio. El contrato REST del portal está en `openapi.yaml`; los conectores externos son interfaces de dominio, no endpoints afirmados existentes. Resultados: [MISSION_05_RESULTS.md](MISSION_05_RESULTS.md).
+
+## Capacidad MISSION_05 observada
+
+La pila B local implementa PaymentGatewayPort con SandboxPaymentGateway; webhook HMAC-SHA256 con raw body y timestamp, tolerancia de 300 segundos y límite de 16 KiB; persistencia atómica/idempotente; TreasuryPort y MunicipalCasePort sobre tablas RLS de integration_sim; y dispatcher CLI scripts/dispatch-outbox.mjs. El Citizen ve el recibo y el estado financiero. Officer consulta estado de pago, conciliación, discrepancias y expediente externo.
+
+Rutas comprobadas en el Worker: GET /api/v1/applications/{id}/payment-obligation, POST /api/v1/applications/{id}/payments/simulate y POST /api/v1/webhooks/payments/{provider}. La firma se valida del lado servidor; se rechaza proveedor distinto de sandbox. No se piden datos de tarjeta/cuenta ni se simula un movimiento de dinero real.
+
+El dispatcher no tiene ruta HTTP. Solo acepta conexión a la pila local permitida, verifica el límite preventivo de memoria y asume integration_runtime dentro de transacciones cortas. Reclama eventos con SKIP LOCKED/lease y llama a los adaptadores después de soltar el bloqueo transaccional. Caídas pueden producir entrega repetida; los consumidores deduplican el efecto con una clave estable. Esto no garantiza exactly-once delivery.
+
+El análisis de aislamiento local confirmó rol técnico NOLOGIN/NOBYPASSRLS y ausencia de privilegios superusuario o bypass RLS en app_runtime. El alcance de las migraciones se escaneó sin referencias a Challenge A, Discovery o parámetros globales; no se conectó a esos sistemas, por lo que el resultado se limita a archivos y base local inspeccionados.
+
+## Diseño operacional productivo propuesto
+
+Estas piezas no se implementaron ni desplegaron:
+
+- **PaymentReconciliationJob:** importar lote/reporte autenticado del proveedor, emparejar referencia, moneda, monto y transacción con el libro local, y abrir excepción auditable. No cambiar el hecho externo ni cerrar una discrepancia sin responsable financiero.
+- **OutboxDispatcherJob:** reemplazar la ejecución CLI por scheduler tras definir identidad de servicio mínima, lease, límite de concurrencia, backoff, dead letter, métricas, alertas y procedimiento seguro de replay.
+- **IntegrationRetryJob:** reintentar solo errores clasificados transitorios; preservar idempotency key y secuencia por expediente; enviar errores permanentes o agotados a atención humana.
+- **Conciliación bancaria periódica:** procesar estados de cuenta mediante canal aprobado, controles de integridad y segregación de funciones; identificar faltantes/duplicados y exigir investigación humana.
+- **Alertas y reprocesamiento:** alertar sobre pendientes vencidos, discrepancy abierta y dead letter. Reprocesar requiere rol, motivo, autorización, id de correlación y evento de auditoría append-only.
+- **PaymentRefundJob:** si se autoriza en política financiera, crear una compensación separada, idempotente y trazable. Nunca borrar ni mutar el pago original. Considerar Saga solo si una secuencia multi-sistema requiere compensaciones explícitas.
+
+Una falla de Tesorería/municipio no revierte un pago local autenticado: son sistemas con transacciones separadas; revertir automáticamente podría fabricar una devolución o perder un hecho financiero. La operación local conserva el evento en Outbox hasta conciliación/revisión.
+
+La programación futura en Cloudflare, los proveedores, contratos, credenciales, red, sandbox, SLA y costos requieren evaluación y autorización nuevas. No se creó recurso cloud.
 
 ## Puertos y contratos mínimos
 

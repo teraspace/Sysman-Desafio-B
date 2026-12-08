@@ -1,0 +1,104 @@
+{
+  "mission": "MISSION_04_OFFICER",
+  "observed_at_utc": "2026-12-08T07:59:51.091Z",
+  "target": "local Supabase/PostgreSQL B on 127.0.0.1:23512",
+  "fixture_accounts": "synthetic local Auth users; credentials and tokens omitted",
+  "scenarios": [
+    {
+      "id": "OFFICER-01",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-02",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-03",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-04",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-05",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-06",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-07",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-08",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-09",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-10",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-11",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-12",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-13",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-14",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-15",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-16",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-17",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-18",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-19",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-20",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-21",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-22",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-23",
+      "outcome": "PASS"
+    },
+    {
+      "id": "OFFICER-24",
+      "outcome": "PASS"
+    }
+  ]
+}

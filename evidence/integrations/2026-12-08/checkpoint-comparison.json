@@ -1,0 +1,241 @@
+{
+  "classification": "observed",
+  "compared_at_utc": "2026-12-08T20:30:27.206Z",
+  "pre_checkpoint": "evidence/integrations/2026-12-08/pre-state.json",
+  "prior_final_preserved_as": "evidence/integrations/2026-12-08/pre-rejection-state.json",
+  "post_checkpoint": "evidence/integrations/2026-12-08/final-state.json",
+  "public_table_count": {
+    "pre": 29,
+    "final": 29
+  },
+  "migrations_added": [
+    "202612080008",
+    "202612080009",
+    "202612080010",
+    "202612080011"
+  ],
+  "m2_seed": {
+    "pre": "PASS",
+    "final": "PASS"
+  },
+  "storage": {
+    "pre": 42,
+    "final": 55,
+    "delta": 13,
+    "bytes_pre": 10242,
+    "bytes_final": 10861
+  },
+  "row_count_summary": {
+    "tables_increased": 26,
+    "tables_unchanged_count": 3,
+    "tables_decreased": 0,
+    "tables_digest_changed": 27,
+    "total_rows_added_by_count": 3514
+  },
+  "table_rows": [
+    {
+      "table": "account_person_authorizations",
+      "pre": 101,
+      "final": 172,
+      "delta": 71,
+      "digest_changed": true
+    },
+    {
+      "table": "administrative_actions",
+      "pre": 421,
+      "final": 746,
+      "delta": 325,
+      "digest_changed": true
+    },
+    {
+      "table": "applicant_relation_declarations",
+      "pre": 286,
+      "final": 508,
+      "delta": 222,
+      "digest_changed": true
+    },
+    {
+      "table": "applicant_snapshots",
+      "pre": 285,
+      "final": 507,
+      "delta": 222,
+      "digest_changed": true
+    },
+    {
+      "table": "application_details",
+      "pre": 285,
+      "final": 507,
+      "delta": 222,
+      "digest_changed": true
+    },
+    {
+      "table": "applications",
+      "pre": 291,
+      "final": 515,
+      "delta": 224,
+      "digest_changed": true
+    },
+    {
+      "table": "attachments",
+      "pre": 54,
+      "final": 250,
+      "delta": 196,
+      "digest_changed": true
+    },
+    {
+      "table": "auth_identities",
+      "pre": 88,
+      "final": 151,
+      "delta": 63,
+      "digest_changed": true
+    },
+    {
+      "table": "case_folio_counters",
+      "pre": 1,
+      "final": 1,
+      "delta": 0,
+      "digest_changed": true
+    },
+    {
+      "table": "financial_discrepancies",
+      "pre": 21,
+      "final": 58,
+      "delta": 37,
+      "digest_changed": true
+    },
+    {
+      "table": "integration_deliveries",
+      "pre": 1,
+      "final": 185,
+      "delta": 184,
+      "digest_changed": true
+    },
+    {
+      "table": "municipal_case_references",
+      "pre": 250,
+      "final": 466,
+      "delta": 216,
+      "digest_changed": true
+    },
+    {
+      "table": "notifications",
+      "pre": 95,
+      "final": 203,
+      "delta": 108,
+      "digest_changed": true
+    },
+    {
+      "table": "officer_command_requests",
+      "pre": 131,
+      "final": 164,
+      "delta": 33,
+      "digest_changed": true
+    },
+    {
+      "table": "officer_scope_assignments",
+      "pre": 37,
+      "final": 62,
+      "delta": 25,
+      "digest_changed": true
+    },
+    {
+      "table": "outbox_events",
+      "pre": 105,
+      "final": 426,
+      "delta": 321,
+      "digest_changed": true
+    },
+    {
+      "table": "payment_obligations",
+      "pre": 259,
+      "final": 477,
+      "delta": 218,
+      "digest_changed": true
+    },
+    {
+      "table": "payment_transactions",
+      "pre": 224,
+      "final": 347,
+      "delta": 123,
+      "digest_changed": true
+    },
+    {
+      "table": "person_documents",
+      "pre": 67,
+      "final": 96,
+      "delta": 29,
+      "digest_changed": true
+    },
+    {
+      "table": "persons",
+      "pre": 117,
+      "final": 192,
+      "delta": 75,
+      "digest_changed": true
+    },
+    {
+      "table": "properties",
+      "pre": 6,
+      "final": 6,
+      "delta": 0,
+      "digest_changed": false
+    },
+    {
+      "table": "property_relationships",
+      "pre": 7,
+      "final": 7,
+      "delta": 0,
+      "digest_changed": false
+    },
+    {
+      "table": "property_reviews",
+      "pre": 45,
+      "final": 53,
+      "delta": 8,
+      "digest_changed": true
+    },
+    {
+      "table": "property_snapshots",
+      "pre": 286,
+      "final": 508,
+      "delta": 222,
+      "digest_changed": true
+    },
+    {
+      "table": "provider_events",
+      "pre": 2,
+      "final": 116,
+      "delta": 114,
+      "digest_changed": true
+    },
+    {
+      "table": "representations",
+      "pre": 14,
+      "final": 23,
+      "delta": 9,
+      "digest_changed": true
+    },
+    {
+      "table": "submission_requests",
+      "pre": 7,
+      "final": 16,
+      "delta": 9,
+      "digest_changed": true
+    },
+    {
+      "table": "treasury_reconciliations",
+      "pre": 1,
+      "final": 75,
+      "delta": 74,
+      "digest_changed": true
+    },
+    {
+      "table": "webhook_deliveries",
+      "pre": 2,
+      "final": 166,
+      "delta": 164,
+      "digest_changed": true
+    }
+  ],
+  "interpretation": "Count deltas include retained synthetic regression and both approval/rejection E2E fixtures. Digest changes also include MISSION_05 backfills. This count/fingerprint comparison is not a row-level deletion audit or a restorable backup; scope and limitations are recorded in MISSION_05_RESULTS.md."
+}

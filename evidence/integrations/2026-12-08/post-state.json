@@ -1,0 +1,176 @@
+{
+  "classification": "observed",
+  "observed_at": "2026-12-08T20:06:17.236Z",
+  "target": {
+    "host": "127.0.0.1",
+    "port": 23512
+  },
+  "database": {
+    "database": "postgres",
+    "port": null,
+    "version": "PostgreSQL 17.12 on aarch64-apple-darwin25.3.0, compiled by clang version 21.1.7, 64-bit"
+  },
+  "migrations": [
+    "202612070001",
+    "202612070002",
+    "202612070003",
+    "202612070004",
+    "202612070005",
+    "202612070006",
+    "202612080001",
+    "202612080002",
+    "202612080003",
+    "202612080004",
+    "202612080005",
+    "202612080006",
+    "202612080007",
+    "202612080008",
+    "202612080009",
+    "202612080010",
+    "202612080011"
+  ],
+  "public_table_count": 29,
+  "tables": {
+    "account_person_authorizations": {
+      "count": 149,
+      "digest": "ccde6a80731b577c1cb8a512f62fb676"
+    },
+    "administrative_actions": {
+      "count": 606,
+      "digest": "cddaab7f890520e619e4e8797735f5eb"
+    },
+    "applicant_relation_declarations": {
+      "count": 414,
+      "digest": "3a883f87981636000aa6f2757a636636"
+    },
+    "applicant_snapshots": {
+      "count": 413,
+      "digest": "360d79354354e9d4f14f3ed9d48cc6e3"
+    },
+    "application_details": {
+      "count": 413,
+      "digest": "8c744e044f90555429073ae8692305aa"
+    },
+    "applications": {
+      "count": 419,
+      "digest": "a1c0f145be33bc2922c8380696eed064"
+    },
+    "attachments": {
+      "count": 182,
+      "digest": "1513188fe00465fb684c7c3ec6adc5d3"
+    },
+    "auth_identities": {
+      "count": 131,
+      "digest": "1b27b59663dabd2c95f134738523a4fb"
+    },
+    "case_folio_counters": {
+      "count": 1,
+      "digest": "f11e75c93b7ce2558b4bea747f7af12d"
+    },
+    "financial_discrepancies": {
+      "count": 42,
+      "digest": "6ec85558b62135cb45cc6a16150131ce"
+    },
+    "integration_deliveries": {
+      "count": 119,
+      "digest": "011bc0d2a8648e88b310f1166d7614ed"
+    },
+    "municipal_case_references": {
+      "count": 378,
+      "digest": "759b03c50e0027a25d7b8908d486df4c"
+    },
+    "notifications": {
+      "count": 155,
+      "digest": "cba4e414d78c34ae8b9f5f79cca20fb4"
+    },
+    "officer_command_requests": {
+      "count": 143,
+      "digest": "fd0654e884489b74db6fde8098a48f77"
+    },
+    "officer_scope_assignments": {
+      "count": 53,
+      "digest": "20f2e8e7a5b56751ebcf242006a7a1bb"
+    },
+    "outbox_events": {
+      "count": 307,
+      "digest": "7ab07fd979b279a26e9de51d1fa0c71d"
+    },
+    "payment_obligations": {
+      "count": 387,
+      "digest": "719567acdfdbe70ae02a1a87ae9fe33b"
+    },
+    "payment_transactions": {
+      "count": 287,
+      "digest": "385e9351db2ab9354540de740d2b1d2a"
+    },
+    "person_documents": {
+      "count": 85,
+      "digest": "435d63c5646d208a0cbf03b93a24b586"
+    },
+    "persons": {
+      "count": 165,
+      "digest": "4af4e9cdf0f71a9be9e95573ea0900ce"
+    },
+    "properties": {
+      "count": 6,
+      "digest": "f9e5081d666f413f28e9a7b4f50f3baf"
+    },
+    "property_relationships": {
+      "count": 7,
+      "digest": "50c66bb81a02e2f8b18e5ca8c10e430d"
+    },
+    "property_reviews": {
+      "count": 48,
+      "digest": "deeb35a89127f91fac107e28cd06eab8"
+    },
+    "property_snapshots": {
+      "count": 414,
+      "digest": "b55b00d456dded908edf6db777e3b140"
+    },
+    "provider_events": {
+      "count": 71,
+      "digest": "af0cd6f96a6e8ed871ba8ebe73e543e1"
+    },
+    "representations": {
+      "count": 20,
+      "digest": "cf7f1b33d76014dc339a02fefa8af528"
+    },
+    "submission_requests": {
+      "count": 13,
+      "digest": "b784f974022ed405a2785bdeeb57ce74"
+    },
+    "treasury_reconciliations": {
+      "count": 46,
+      "digest": "a4d056e381a72088b58387346aa46c57"
+    },
+    "webhook_deliveries": {
+      "count": 101,
+      "digest": "b07341401a55caedc2cff6a3c30e9031"
+    }
+  },
+  "m2_seed_preservation": {
+    "result": "PASS",
+    "checks": {
+      "auth_identity": true,
+      "persons": true,
+      "person_documents": true,
+      "account_authorizations": true,
+      "representation": true,
+      "properties": true,
+      "property_relationships": true,
+      "application": true,
+      "property_snapshot": true,
+      "relation_declaration": true,
+      "attachment": true,
+      "administrative_actions": true,
+      "payment_obligation": true,
+      "outbox_event": true,
+      "notification": true
+    }
+  },
+  "storage_objects": {
+    "count": 48,
+    "metadata_size_bytes": "10548"
+  },
+  "data_rows_or_objects_deleted": false
+}

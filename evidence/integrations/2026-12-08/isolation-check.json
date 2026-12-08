@@ -1,0 +1,139 @@
+{
+  "classification": "observed",
+  "observed_at_utc": "2026-12-08T20:15:06.292Z",
+  "target": {
+    "host": "127.0.0.1",
+    "port": 23512,
+    "database": "postgres",
+    "application_host": "127.0.0.1",
+    "application_port": 23512
+  },
+  "roles": [
+    {
+      "rolname": "app_runtime",
+      "rolcanlogin": true,
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "rolinherit": false
+    },
+    {
+      "rolname": "integration_runtime",
+      "rolcanlogin": false,
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "rolinherit": false
+    }
+  ],
+  "membership": {
+    "member": true,
+    "usage": false,
+    "set_role": true
+  },
+  "schemas": [
+    {
+      "schema_name": "integration_sim",
+      "table_count": 3,
+      "runtime_usage": true,
+      "authenticated_usage": false,
+      "anon_usage": false
+    }
+  ],
+  "rls": [
+    {
+      "schema_name": "integration_sim",
+      "table_name": "municipal_case_actions",
+      "row_security": true,
+      "force_row_security": true
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "municipal_case_actions_pkey",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "municipal_cases",
+      "row_security": true,
+      "force_row_security": true
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "municipal_cases_application_id_key",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "municipal_cases_local_folio_key",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "municipal_cases_pkey",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "treasury_receipts",
+      "row_security": true,
+      "force_row_security": true
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "treasury_receipts_external_reference_key",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "treasury_receipts_idempotency_key_key",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "treasury_receipts_payment_transaction_id_key",
+      "row_security": false,
+      "force_row_security": false
+    },
+    {
+      "schema_name": "integration_sim",
+      "table_name": "treasury_receipts_pkey",
+      "row_security": false,
+      "force_row_security": false
+    }
+  ],
+  "grants": {
+    "provider_events_select": true,
+    "provider_events_insert": true,
+    "webhook_delivery_select": false,
+    "webhook_delivery_insert": true,
+    "payment_reference_select": true,
+    "payment_reference_insert": true,
+    "outbox_update": true,
+    "municipal_case_insert": true,
+    "treasury_insert": true,
+    "public_schema_create": false
+  },
+  "static_scope_scan": {
+    "source_owner_references": 0,
+    "discovery_catalog_references": 0,
+    "fixed_date_references": 0,
+    "global_ddl_references": 0,
+    "files_scanned": [
+      "supabase/migrations/202612080008_integrations.sql",
+      "supabase/migrations/202612080009_integration_read_models.sql",
+      "supabase/migrations/202612080010_integration_notification_dedupe.sql",
+      "supabase/migrations/202612080011_integration_attachment_snapshot.sql",
+      "src/server/integrations/*",
+      "src/worker/index.ts",
+      "scripts/dispatch-outbox.mjs",
+      "tests/integration/mission05.test.ts",
+      "tests/e2e/mission05-integration.spec.ts"
+    ]
+  },
+  "scope_limit": "No Oracle or Discovery connection was made; isolation was verified for the local Challenge B database and for the inspected migration/code scope."
+}

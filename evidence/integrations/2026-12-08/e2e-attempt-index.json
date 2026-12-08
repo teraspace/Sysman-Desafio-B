@@ -1,0 +1,17 @@
+{
+  "classification": "observed",
+  "acceptance_run": "e2e-9ddf8887-7d0a-45fc-968f-4154b5aff76b",
+  "acceptance_result": "PASS",
+  "rejection_run": "e2e-06a910e6-8161-48a7-8660-814235a79c2e",
+  "rejection_result": "PASS",
+  "earlier_pass_run": "e2e-ea4d5054-73f7-4d0a-ae08-fc001ce558b0",
+  "incomplete_runs_retained": [
+    "e2e-a22dcc94-7cc4-482d-9566-a7011a72c80c",
+    "e2e-195e3a0f-d618-475b-b053-22d2c9791a84",
+    "e2e-96c88556-637d-4359-afb0-abc565872795",
+    "e2e-e1124058-5ede-47d8-bd12-d7f3821640b4",
+    "e2e-ed68556e-e2ef-4a15-a517-48e9be3bb529",
+    "e2e-eed24817-d739-47ec-8316-fc141b4f59bd"
+  ],
+  "incomplete_run_handling": "Directories without e2e-result.json are retained as partial evidence and excluded from PASS/acceptance claims. No evidence directory was deleted."
+}

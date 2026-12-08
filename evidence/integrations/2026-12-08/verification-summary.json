@@ -1,0 +1,53 @@
+{
+  "classification": "observed",
+  "target": "local Supabase/PostgreSQL B at 127.0.0.1:23512",
+  "checks": [
+    {
+      "command": "npm run test:integration",
+      "result": "PASS",
+      "tests": "57/57",
+      "duration_seconds": 19.93,
+      "breakdown": {
+        "mission05": 24,
+        "officer": 24,
+        "foundation": 9
+      }
+    },
+    {
+      "command": "npm test",
+      "result": "PASS",
+      "tests": "5/5",
+      "files": 3
+    },
+    {
+      "command": "npm run ci",
+      "result": "PASS",
+      "steps": ["typecheck", "build", "lint", "format:check", "unit tests", "check:secrets"],
+      "non_blocking_warning": "Client JavaScript chunk exceeds 500 kB."
+    },
+    {
+      "command": "npx playwright test tests/e2e/mission05-integration.spec.ts --project chromium",
+      "result": "PASS",
+      "tests": "1/1",
+      "run": "e2e-9ddf8887-7d0a-45fc-968f-4154b5aff76b"
+    },
+    {
+      "command": "npx playwright test tests/e2e/mission05-integration.spec.ts --project chromium --grep 'rejects a paid Citizen request'",
+      "result": "PASS",
+      "tests": "1/1",
+      "duration_seconds": 11.5,
+      "run": "e2e-06a910e6-8161-48a7-8660-814235a79c2e"
+    }
+  ],
+  "coverage": {
+    "line_coverage": "NOT MEASURED",
+    "business_rules": "Mapped to PAY/INT acceptance IDs; functional sufficiency remains for human validation.",
+    "assertion_results": "36 PAY/INT IDs PASS; regression and E2E checks are enumerated separately."
+  },
+  "resource_guard": {
+    "minimum_free_percent": 25,
+    "approval_e2e_free_percent": { "before": 29, "after": 29 },
+    "rejection_e2e_free_percent": { "before": 36, "after": 34 }
+  },
+  "limitations": "Durations are single local synthetic runs, not capacity benchmarks or production SLOs."
+}

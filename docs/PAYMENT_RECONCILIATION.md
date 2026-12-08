@@ -1,6 +1,8 @@
-# Pagos e idempotencia — diseño propuesto
+# Pagos e idempotencia — regla, resultados y propuesta
 
-## Invariante aprobada
+**Estado de MISSION_05:** esta regla se implementó y probó solo con sandbox ficticio en la pila local B. No equivale a aceptación BA ni a una conciliación bancaria. Los escenarios y conteos están en [MISSION_05_RESULTS.md](MISSION_05_RESULTS.md).
+
+## Regla del prototipo pendiente de validación funcional externa
 
 El prototipo satisface una obligación solo con una transacción externa autenticada, aprobada, en COP, con la referencia correcta e importe exactamente COP 50.000. Parcial y sobrepago no satisfacen. Toda transacción autenticada se conserva como evidencia y cualquier excepción requiere revisión financiera. No hay recaudos reales ni devolución automática.
 
@@ -35,4 +37,14 @@ RLS permite a Citizen consultar estado agregado solo de su solicitud; funcionari
 
 Exacto válido; monto parcial; monto superior; COP distinta; referencia incorrecta; firma inválida; provider status no pagado; mismo event y mismo payload; mismo event y payload distinto; eventos distintos mismo tx; dos requests concurrentes mismo evento; dos tx distintos misma obligación; timeout antes/después de commit; replay tras respuesta perdida; caída/reintento de Tesorería. Aserciones verifican cantidad de entregas, events, txs, discrepancias, satisfacción y único efecto persistido.
 
-Esta matriz es plan, no prueba ejecutada ni resultado observado.
+## Resultado observado
+
+Los escenarios PAY-01..22 se ejecutaron contra PostgreSQL local y pasaron. En particular, diez confirmaciones concurrentes del mismo evento producen diez entregas auditadas, un evento de proveedor, una transacción externa, una aplicación por COP 50.000, una notificación y un evento Outbox. Antes del despacho downstream se observan cero recibos de Tesorería; INT-07/08 comprueba aparte una única recepción de Tesorería después de despachar/reintentar.
+
+PAY-17/18 demuestra rollback y reintento; PAY-09..16 registra incompatibilidades y excepciones sin volver a aplicar el pago. Los detalles por ID, resultados persistidos y reporte SQL solo lectura están en `evidence/integrations/2026-12-08/payment-tests-standalone.json`, `payment-tests.json`, `idempotency-readonly.json` e `idempotency-readonly-check.sql`.
+
+La cobertura de líneas no se midió. El pase de escenarios describe cobertura de reglas/afirmaciones comprobadas, no porcentaje de líneas ni aprobación del BA.
+
+## Escenarios deterministas ejecutados
+
+Los escenarios especificados arriba se ejecutaron contra la base local de MISSION_05. Resultado observado: 22/22 PAY, con cobertura de firma/replay, duplicados secuenciales y concurrentes, discrepancias, atomicidad, revisión y Tesorería no disponible. Para INT-01..14, véase la matriz/resultado de [MISSION_05_RESULTS.md](MISSION_05_RESULTS.md). Las pruebas no usaron dinero, pasarela ni reportes bancarios reales.

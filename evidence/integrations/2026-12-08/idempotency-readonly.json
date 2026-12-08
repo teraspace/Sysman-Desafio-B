@@ -1,0 +1,64 @@
+{
+  "classification": "observed",
+  "query_mode": "READ ONLY",
+  "target": "local Supabase/PostgreSQL B at 127.0.0.1:23512",
+  "filter": "obligations with exactly ten persisted webhook deliveries, latest five rows",
+  "rows": [
+    {
+      "local_folio": "MOS-2026-985795",
+      "webhook_deliveries": 10,
+      "provider_events": 1,
+      "transactions": 1,
+      "applied_transactions": 1,
+      "applied_amount_cop": 50000,
+      "payment_notifications": 1,
+      "financial_outbox_events": 1,
+      "treasury_receipts": 0
+    },
+    {
+      "local_folio": "MOS-2026-795630",
+      "webhook_deliveries": 10,
+      "provider_events": 1,
+      "transactions": 1,
+      "applied_transactions": 1,
+      "applied_amount_cop": 50000,
+      "payment_notifications": 1,
+      "financial_outbox_events": 1,
+      "treasury_receipts": 0
+    },
+    {
+      "local_folio": "MOS-2026-229379",
+      "webhook_deliveries": 10,
+      "provider_events": 1,
+      "transactions": 1,
+      "applied_transactions": 1,
+      "applied_amount_cop": 50000,
+      "payment_notifications": 1,
+      "financial_outbox_events": 1,
+      "treasury_receipts": 0
+    },
+    {
+      "local_folio": "MOS-2026-772847",
+      "webhook_deliveries": 10,
+      "provider_events": 1,
+      "transactions": 1,
+      "applied_transactions": 1,
+      "applied_amount_cop": 50000,
+      "payment_notifications": 1,
+      "financial_outbox_events": 1,
+      "treasury_receipts": 0
+    },
+    {
+      "local_folio": "MOS-2026-211509",
+      "webhook_deliveries": 10,
+      "provider_events": 1,
+      "transactions": 1,
+      "applied_transactions": 1,
+      "applied_amount_cop": 50000,
+      "payment_notifications": 1,
+      "financial_outbox_events": 1,
+      "treasury_receipts": 0
+    }
+  ],
+  "interpretation": "Each retained fixture shows the same PAY-08 persisted postconditions. Treasury has zero receipts because PAY-08 does not dispatch the PAYMENT_APPLIED event; INT-07/08 separately verifies one deduplicated Treasury receipt after dispatch. These are deterministic test observations, not a capacity benchmark."
+}

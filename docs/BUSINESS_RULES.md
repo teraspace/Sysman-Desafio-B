@@ -43,6 +43,8 @@ Las reglas siguientes fueron aprobadas explícitamente por el usuario el 2026-12
 - **BR-INT-01:** Outbox se escribe en la transacción de origen; despacho posterior al commit, al menos una vez, consumo idempotente; no se promete exactly-once.
 - **BR-INT-02:** expediente idempotente por radicado y su sincronización se muestra aparte del trámite.
 
+**Resultado experimental MISSION_05:** PAY-01..22 e INT-01..14 pasan en la pila local B con datos y adaptadores sintéticos; la ráfaga PAY-08 confirma que las entregas repetidas conservan una sola aplicación. Este resultado verifica comportamiento técnico del prototipo, no valida tarifas, excepciones, devoluciones ni interpretación municipal con BA o responsables financieros. Véase [MISSION_05_RESULTS.md](MISSION_05_RESULTS.md).
+
 ## IA y demo
 
 - **BR-AI-01:** IA puede proponer artefactos de desarrollo, pero no decide elegibilidad, identidad, autorización, estado o dinero ni participa en runtime.
