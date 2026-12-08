@@ -1,4 +1,4 @@
-@P0 @REQ-PAY-001 @REQ-PAY-004 @REQ-PAY-005 @REQ-PAY-006
+@P0 @REQ-PAY-001 @REQ-PAY-004 @REQ-PAY-005 @REQ-PAY-006 @REQ-PAY-007
 Feature: Confirmación idempotente de pagos
   Scenario: Confirmar pago válido
     Given obligación pendiente de COP 50.000
@@ -15,6 +15,11 @@ Feature: Confirmación idempotente de pagos
     Given obligación pendiente y dos copias del mismo evento
     When se procesan simultáneamente
     Then PostgreSQL aplica el pago una sola vez
+  Scenario: Eventos distintos del mismo transaction ID
+    Given dos eventos autenticados del proveedor apuntan a la misma transacción externa
+    When se procesan ambos
+    Then ambos eventos quedan vinculados a una transacción externa
+    And obligación y recaudo tienen un único efecto
   Scenario: Datos inválidos no cambian obligación
     Given obligación pendiente
     When firma, referencia, importe o moneda son inválidos
@@ -27,6 +32,17 @@ Feature: Confirmación idempotente de pagos
     Given primera transacción aplicada
     When llega transacción externa distinta para la obligación
     Then se conserva como excepción sin segundo recaudo automático
+    And no se inicia una devolución automática
+  Scenario Outline: Pago parcial o mayor no satisface obligación
+    Given una obligación pendiente de COP 50.000
+    And un webhook autenticado en COP con monto <monto>
+    When se procesa
+    Then la transacción queda preservada como discrepancia
+    And la obligación continúa insatisfecha
+    Examples:
+      | monto |
+      | 25.000 |
+      | 75.000 |
   Scenario: Tesorería caída no invalida pago
     Given pago confirmado
     When integración Tesorería falla

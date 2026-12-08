@@ -1,28 +1,53 @@
 # MISSION_01_ARCHITECTURE
 
+## Estado y autorización
+
+**Completada documentalmente el 2026-12-07.** El usuario autorizó MISSION_01 en el mismo mensaje que aprobó MISSION_00. El alcance no permite implementar ni crear infraestructura. El gate siguiente es revisión del diseño y autorización específica para MISSION_02_FOUNDATION.
+
 ## Objetivo
-Diseñar arquitectura modular, modelo conceptual refinado, contratos, transacciones, seguridad e integraciones sin implementar.
+
+Diseñar el monolito modular/hexagonal, modelo de datos, contratos y OpenAPI, estados administrativo/financiero, autorización/RLS, protección de archivos, integraciones, idempotencia, Outbox, transacciones, compatibilidad y presupuesto UAT.
 
 ## Entradas
-MISSION_00 aprobada; decisiones BA/PO y prioridades confirmadas; documentación oficial actualizada de proveedores.
+
+MISSION_00 aprobada por el usuario para el prototipo; siete decisiones funcionales incorporadas; prompt conservado en `docs/source/CHALLENGE_B_PROMPT.txt`; documentación oficial de Cloudflare y Supabase consultada el 2026-12-07.
 
 ## Dependencias
-Autorización explícita de MISSION_01.
 
-## Tareas
-Comparar stack indicado; diseñar límites, contratos, RLS/Storage, ACID/Workers, Outbox, pagos y ADRs.
+MISSION_00 y permiso explícito para MISSION_01: satisfechos. Pruebas de compatibilidad en runtime: pospuestas a implementación y aprobación posterior. Aprobación de BA/municipio para reglas productivas: pendiente.
+
+## Tareas completadas
+
+- Delimitar módulos del monolito hexagonal y máquinas de estado.
+- Refinar ER conceptual incluyendo identidad/persona/representación, snapshot, checklist, transacción/evento webhook, conciliación y Outbox.
+- Comparar Supabase REST/RPC con Hyperdrive y drivers Workers; elegir límite transaccional.
+- Definir REST/OpenAPI propuesto, puertos/adaptadores e integración eventual.
+- Proponer AuthZ/RLS, acceso a Storage privado, idempotencia y auditoría.
+- Evaluar frontend Vite + Hono bajo mismo origen.
+- Registrar ADRs, cuotas/precios públicos y asuntos funcionales pendientes.
 
 ## Entregables
-ARCHITECTURE, INTEGRATIONS, PAYMENT_RECONCILIATION, SECURITY, ADRs y OpenAPI propuesto.
+
+`docs/ARCHITECTURE.md`, `docs/DOMAIN_MODEL.md`, `docs/INTEGRATIONS.md`, `docs/PAYMENT_RECONCILIATION.md`, `docs/SECURITY.md`, `docs/OPERATIONS.md`, `docs/EXECUTION_PLAN.md`, `docs/TECHNICAL_SOURCES.md`, `docs/TRACEABILITY_MATRIX.md`, cuatro ADRs y `openapi.yaml` propuesto.
 
 ## Restricciones
-No crear cloud ni instalar. No afirmar compatibilidad no probada. No tocar A.
+
+Solo documentación. No instalar, iniciar Oracle/PostgreSQL/Colima, crear recursos cloud, contratar, cambiar proyectos, desplegar o implementar aplicación. No modificar Desafío A. Fuentes oficiales sustentan compatibilidad documental; no se afirma ejecución probada.
 
 ## Criterios de aceptación
-Cada requisito crítico tiene componente, autorización, error/tx y prueba; decisiones funcionales no se imponen.
 
-## Evidencias
-Fuentes oficiales fechadas, diagramas, ADRs y trazabilidad.
+- Cada requisito P0 se vincula a módulo/actor y transacción/garantía de autorización.
+- Las escrituras que requieren atomicidad tienen frontera transaccional explícita; llamadas REST independientes no se presentan como transacción común.
+- Las reglas de negocio permanecen en TypeScript; si se añade una función SQL/RPC, se limita a un invariante o frontera transaccional documentada.
+- Estados administrativo, financiero y de sincronización se mantienen separados.
+- No se simula aprobación de BA. Pendientes humanos y autoridad productiva visibles.
+- Compatibilidad/precios/quota están fechados y citados en referencias oficiales.
+- No se crean recursos ni se ejecutan pruebas.
+
+## Evidencias y limitaciones
+
+Diseño, ADR, contrato propuesto, matriz y referencias están en los entregables listados. Hono/Workers, Supabase, PostgREST/RPC, Hyperdrive y Storage se evaluaron mediante documentación oficial; no se compilaron ni ejecutaron. Las tarifas se observaron en páginas oficiales el 2026-12-07 y pueden cambiar.
 
 ## Gate de salida
-Aprobación funcional, técnica, seguridad y plataforma; permiso separado para Foundation.
+
+**Pendiente de revisión del usuario.** No iniciar MISSION_02_FOUNDATION sin autorización explícita. Antes de UAT/producción también se requiere validación humana de autoridad del radicado, política de discrepancias, representación y contratos de integración reales.

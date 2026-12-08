@@ -1,31 +1,41 @@
 # MISSION_00_SPECIFICATION
 
-## Estado
-Documentos preparados; aprobación funcional pendiente. MISSION_01 aún no autorizada.
+## Estado y aprobación
+
+**Completada documentalmente.** El usuario aprobó funcionalmente MISSION_00 el 2026-12-07, sujeto a siete resoluciones. Las siete se incorporaron en requisitos, reglas, historias, recorridos, modelo y escenarios antes de iniciar MISSION_01. Esta es aprobación del usuario para el alcance de la prueba, no una aprobación simulada de BA, Sysman ni de la alcaldía.
 
 ## Objetivo
-Formalizar alcance, requisitos, supuestos, historias, reglas, recorridos y BDD antes de arquitectura/implementación.
+
+Formalizar alcance, requisitos, supuestos, historias, reglas, recorridos y escenarios BDD antes de diseñar arquitectura o implementar.
 
 ## Entradas
-Texto Desafío B §§1–26. Repo A fue consultado solo para confirmar separación/limpieza; no se reutilizaron sus artefactos.
+
+Texto del desafío en `docs/source/CHALLENGE_B_PROMPT.txt` y texto de aprobación/decisiones del usuario del 2026-12-07.
 
 ## Dependencias
-Ninguna de software. Gate requiere revisión humana.
 
-## Tareas
-Confirmar repo A limpio y repo B ausente; crear repo hermano. Distinguir requisitos, observaciones reportadas, supuestos, propuestas y extensiones. Crear REQ/BR/US, recorridos, modelo conceptual, Gherkin y trazabilidad. Crear políticas y planes MISSION_00–08.
+No requiere software. Las decisiones funcionales quedaron resueltas para el prototipo; quedan validaciones de autoridad/operación productiva en `docs/ASSUMPTIONS.md`.
 
 ## Entregables
-README, AGENTS, policies, docs descubrimiento/requisitos/historias/supuestos/recorridos/reglas/modelo/BDD/IA/trazabilidad, features y misiones.
+
+README, AGENTS, políticas, descubrimiento, requisitos, historias, supuestos, recorridos, reglas, modelo conceptual, estrategia de calidad, trazabilidad, features Gherkin y misiones 00–08.
 
 ## Restricciones
-Datos ficticios, no claims de arquitectura interna, no BA simulado, no misión posterior, no tocar A, no dependencias/app/DB/cloud.
+
+Datos ficticios; no atribuir arquitecturas a Sysman; no simular aprobación externa; no tocar Desafío A; sin dependencias, app, DB, cloud o despliegue.
 
 ## Criterios de aceptación
-IDs/fuentes estables; matriz distingue requisito, observación, supuesto, propuesta/extensión; stories/BDD vinculadas; decisiones pendientes visibles; ningún runtime iniciado.
 
-## Evidencias
-Commit documental y status Git. No hay pruebas ejecutadas porque no hay aplicación.
+- Requisitos, observaciones reportadas, supuestos, propuestas y extensiones son distinguibles.
+- Stories/features están vinculadas a requisitos y reglas.
+- Las siete decisiones aprobadas se incorporaron.
+- Decisiones productivas todavía pendientes son explícitas.
+- Ningún runtime se inició ni prueba fue ejecutada.
+
+## Evidencias y limitaciones
+
+La fuente original y aprobación están preservadas en `docs/source/` y esta misión. Las features son BDD documental. No hubo aplicación, base de datos ni prueba. El commit se registra en Git.
 
 ## Gate de salida
-PENDIENTE: revisión/aprobación humana de MISSION_00 y aceptación de decisiones de ASSUMPTIONS.md. Después solicitar permiso independiente para MISSION_01.
+
+**Cerrado para el alcance documental.** El usuario autorizó MISSION_01 después de incorporar estas decisiones. No se infiere una aprobación de BA/PO municipal.

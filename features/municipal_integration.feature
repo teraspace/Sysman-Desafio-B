@@ -4,6 +4,11 @@ Feature: Expediente simulado y Outbox
     Given radicación con evento Outbox
     When se reintenta crear expediente del mismo radicado
     Then hay una referencia externa
+  Scenario: Estado de sincronización no altera estado administrativo
+    Given solicitud SUBMITTED con Outbox pendiente
+    When la integración de expediente falla temporalmente
+    Then la solicitud permanece SUBMITTED
+    And la sincronización aparece pendiente o reintentable
   Scenario: Timeout deja reintento auditable
     Given Outbox pendiente
     And adaptador municipal responde timeout

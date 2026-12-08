@@ -1,0 +1,162 @@
+Se aprueba funcionalmente MISSION_00_SPECIFICATION, sujeto a incorporar las siguientes decisiones en la documentación.
+
+## Resolución de pendientes funcionales
+
+1. AUTORIDAD SOBRE EL PREDIO
+
+El ciudadano declara su relación con el inmueble: propietario, copropietario, representante autorizado u otra.
+
+La declaración y los soportes documentales constituyen evidencia para revisión humana.
+
+No implementar verificación oficial de propiedad, identidad o representación jurídica.
+
+El funcionario debe confirmar que ha revisado la identificación, la relación declarada con el predio y los soportes antes de aprobar.
+
+2. IDENTIFICACIÓN MANUAL DEL PREDIO
+
+Permitir radicar solicitudes con predios identificados manualmente.
+
+Marcar estos predios como pendientes de verificación.
+
+El funcionario debe registrar su verificación antes de aprobar la solicitud.
+
+La identificación manual no modifica el catálogo catastral simulado.
+
+Preservar la información histórica presentada al momento de la radicación.
+
+3. PAGOS PARCIALES Y SOBREPAGOS
+
+El prototipo solamente admite el pago exacto de la obligación de 50.000 COP.
+
+Un pago parcial o superior al importe esperado debe registrarse como discrepancia financiera.
+
+No marcar la obligación como satisfecha.
+
+No perder el registro de una transacción externa recibida y autenticada.
+
+Documentar su tratamiento mediante revisión financiera y posibles operaciones compensatorias autorizadas.
+
+4. SEGUNDA TRANSACCIÓN EXTERNA
+
+Distinguir entre:
+
+- Repetición del mismo webhook.
+- Diferentes eventos correspondientes a la misma transacción.
+- Una segunda transacción financiera realmente diferente.
+
+Las dos primeras situaciones no deben generar efectos financieros duplicados.
+
+La tercera debe conservarse como evidencia financiera y marcarse como excepción, sin aplicar un segundo recaudo a la misma obligación.
+
+No ejecutar devoluciones automáticas.
+
+5. DISPONIBILIDAD DEL EXPEDIENTE MUNICIPAL
+
+Para el prototipo, el portal genera el radicado local.
+
+La indisponibilidad temporal del sistema externo de expedientes no impide completar la radicación.
+
+La solicitud, el radicado, la actuación inicial y el evento Outbox deben persistirse atómicamente.
+
+La creación del expediente externo se realiza mediante integración eventual e idempotente.
+
+Registrar el estado de sincronización independientemente del estado administrativo.
+
+Documentar que la autoridad definitiva para generar radicados y expedientes deberá confirmarse con Sysman y la alcaldía antes de producción.
+
+6. FECHAS ADMINISTRATIVAS
+
+Contemplar:
+
+- created_at.
+- updated_at.
+- submitted_at.
+- review_started_at.
+- reviewed_at.
+- resolved_at.
+
+review_started_at se establece al iniciar la revisión.
+
+reviewed_at y resolved_at se establecen al aprobar o rechazar.
+
+Registrar también el funcionario responsable de cada actuación.
+
+Persistir fechas en UTC y presentarlas en America/Bogota.
+
+7. UNICIDAD DE PERSONAS Y REPRESENTACIÓN
+
+Establecer unicidad por tipo y número de documento normalizado.
+
+Separar identidad de autenticación, persona y autorización.
+
+Una persona natural puede representar a varias personas jurídicas.
+
+Una persona jurídica puede tener representantes autorizados explícitamente.
+
+No conceder acceso a personas jurídicas únicamente porque un usuario conoce su NIT.
+
+Utilizar relaciones simuladas de representación autorizada.
+
+No implementar verificación jurídica externa.
+
+## Autorización de MISSION_01_ARCHITECTURE
+
+Una vez incorporadas estas decisiones y actualizado el gate de MISSION_00, se autoriza ejecutar MISSION_01_ARCHITECTURE.
+
+La misión debe concentrarse en:
+
+- Arquitectura hexagonal y monolito modular.
+- Modelo entidad-relación.
+- Contratos REST y OpenAPI.
+- Máquina de estados administrativa y financiera.
+- Autenticación y autorización.
+- Políticas RLS.
+- Seguridad de archivos.
+- Contratos de integración.
+- Idempotencia.
+- Transactional Outbox.
+- Estrategia transaccional.
+- Compatibilidad tecnológica.
+- Estimación de infraestructura.
+- Decisiones arquitectónicas documentadas mediante ADRs.
+
+Prestar especial atención a las alternativas para ejecutar transacciones PostgreSQL desde Cloudflare Workers:
+
+- Supabase REST.
+- PostgreSQL RPC.
+- Cloudflare Hyperdrive.
+- Drivers PostgreSQL compatibles con el runtime.
+
+Investigar documentación oficial vigente, compatibilidad, limitaciones, costos y seguridad.
+
+No asumir que llamadas REST independientes forman una única transacción.
+
+No concentrar indiscriminadamente las reglas de negocio en PL/pgSQL.
+
+Justificar la alternativa seleccionada considerando atomicidad, mantenibilidad, portabilidad y coherencia con el desafío A.
+
+Evaluar también la posibilidad de servir frontend Vite y API Hono bajo un mismo origen.
+
+Verificar las cuotas y condiciones actuales de Cloudflare y Supabase para determinar la viabilidad de un ambiente UAT de bajo costo.
+
+No crear recursos cloud, contratar servicios, modificar proyectos existentes ni iniciar el despliegue.
+
+No implementar todavía la aplicación.
+
+Al finalizar, presentar:
+
+1. Arquitectura propuesta.
+2. Modelo de datos.
+3. Estrategia transaccional seleccionada y justificación.
+4. Contratos de integración.
+5. Estrategia de seguridad.
+6. ADRs.
+7. Compatibilidad tecnológica verificada.
+8. Estimación de infraestructura.
+9. Riesgos y decisiones pendientes.
+10. Evidencias y referencias oficiales.
+11. Estado del repositorio.
+
+Crear el commit correspondiente y detenerse en el gate de MISSION_01.
+
+No iniciar MISSION_02_FOUNDATION sin autorización explícita.

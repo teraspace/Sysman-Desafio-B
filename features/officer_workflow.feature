@@ -1,4 +1,4 @@
-@P0 @REQ-OFF-001 @REQ-OFF-002 @REQ-OFF-003 @REQ-OFF-004
+@P0 @REQ-OFF-001 @REQ-OFF-002 @REQ-OFF-003 @REQ-OFF-004 @REQ-OFF-006 @REQ-OFF-007 @REQ-OFF-008
 Feature: Bandeja y resolución municipal
   Scenario: Abrir no inicia revisión
     Given solicitud SUBMITTED
@@ -13,10 +13,18 @@ Feature: Bandeja y resolución municipal
     When funcionario autorizado inicia revisión
     Then pasa a UNDER_REVIEW y registra funcionario/fecha
   Scenario: Aprobar registra fecha final
-    Given solicitud UNDER_REVIEW
+    Given solicitud UNDER_REVIEW con checklist de revisión de identidad, relación y soportes
+    And si el predio fue identificado manualmente, su verificación está registrada
     When funcionario autorizado aprueba
-    Then pasa a APPROVED con fecha, resolución, actuación y notificación
+    Then pasa a APPROVED con reviewed_at, resolved_at, actor, actuación y notificación
     And no puede reabrirse
+  Scenario: Fechas registran inicio y decisión final por separado
+    Given solicitud SUBMITTED con pago validado
+    When el funcionario inicia revisión y luego la resuelve
+    Then review_started_at se fija al iniciar
+    And reviewed_at y resolved_at se fijan al aprobar o rechazar
+    And las fechas se guardan UTC y se muestran en America/Bogota
+    And cada actuación identifica al funcionario
   Scenario: Rechazo requiere motivo
     Given solicitud UNDER_REVIEW
     When funcionario intenta rechazar sin motivo

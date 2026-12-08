@@ -1,15 +1,26 @@
-@P0 @REQ-CASE-001 @REQ-CASE-004 @REQ-CASE-005 @REQ-CASE-006
+@P0 @REQ-CASE-001 @REQ-CASE-004 @REQ-CASE-005 @REQ-CASE-006 @REQ-CASE-009
 Feature: Borrador, anexos y radicación
   Scenario: Continuar borrador
     Given ciudadano inició solicitud
     When guarda avance parcial
     Then puede continuar y retirar anexos mientras siga en DRAFT
   Scenario: Radicar solicitud válida
-    Given formulario válido, predio identificado, anexo persistido y confirmación
+    Given formulario válido, relación declarada con el predio, anexo persistido y confirmación
     When ciudadano radica
     Then obtiene radicado MOS-AAAA-###### único e inmutable
     And se crea obligación ficticia COP 50.000
-    And actuación y evento Outbox se asocian a radicación
+    And el snapshot conserva la información del predio presentada al radicar
+    And solicitud, radicado, actuación inicial y Outbox se guardan atómicamente
+    And la sincronización externa es independiente del estado administrativo
+  Scenario: Una caída del expediente no bloquea la radicación local
+    Given el adaptador municipal de expedientes está indisponible
+    When el ciudadano radica una solicitud válida
+    Then se confirma el radicado local y queda Outbox pendiente de reintento
+    And no se afirma que el expediente externo ya exista
+  Scenario: Año del radicado sigue zona America/Bogota
+    Given que la hora UTC corresponde a un año distinto al calendario local de Bogotá
+    When se genera el radicado
+    Then el año usado es el de America/Bogota
   Scenario: Sin anexo no radica
     Given no hay anexo válido persistido
     When intenta radicar

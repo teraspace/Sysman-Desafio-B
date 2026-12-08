@@ -1,15 +1,76 @@
-# Requisitos formalizados — borrador
+# Requisitos formalizados — MISSION_00 aprobada
 
-IAM: REQ-IAM-001 alta natural/jurídica, correo confirmado y representante; 002 separar User/Person/Role, no género; 003 funcionarios aprovisionados; 004 citizen no obtiene officer; 005 acceso propio/autorizado.
+**Estado funcional:** aprobados explícitamente por el usuario el 2026-12-07, sujetos a las resoluciones de `docs/ASSUMPTIONS.md`. Esta aprobación no es aprobación de BA, Sysman ni alcaldía. Comportamientos no contrastados con sistemas reales son requisitos de prototipo.
 
-Predios: REQ-PROP-001 buscar por documento vinculado/ficha/matrícula; 002 ficha reportada 25 dígitos y texto con ceros; 003 relación muchos-a-muchos; 004 no revelar titulares y coincidencia no acredita autoridad; 005 identificación manual con dirección/id, pendiente y sin cambiar catálogo.
+## Identidad, personas y autorización
 
-Caso: REQ-CASE-001 wizard predio/intervención/anexos/confirmación; 002 tipo/uso/áreas/estructura/justificación; 003 borrador y quitar anexos antes de enviar; 004 1–5 PDF/JPG/PNG hasta 5 MB, validar servidor; 005 resumen/veracidad/datos/anexo persistidos; 006 radicado MOS-AAAA-###### único, inmutable, año America/Bogota, concurrente, no MAX(id)+1; 007 radicado no editable/borrable, rechazo terminal; 008 seguimiento de estados y datos autorizados.
+- **REQ-IAM-001:** permitir cuentas ciudadanas asociadas con persona natural o jurídica y correo confirmado.
+- **REQ-IAM-002:** separar identidad de autenticación, persona y autorización; no solicitar género.
+- **REQ-IAM-003:** aprovisionar funcionarios mediante proceso autorizado; CITIZEN no puede asignarse OFFICER.
+- **REQ-IAM-004:** limitar el acceso a solicitudes propias o a personas jurídicas representadas explícitamente.
+- **REQ-IAM-005:** normalizar tipo y número de documento y garantizar su unicidad. Un usuario que conozca un NIT no obtiene acceso a la persona jurídica.
+- **REQ-IAM-006:** permitir que una persona natural represente a varias personas jurídicas y que una persona jurídica tenga varios representantes explícitos. El vínculo del prototipo es sintético; no consulta un registro legal externo.
 
-Funcionario: REQ-OFF-001 bandeja paginada/búsqueda; 002 abrir no cambia; 003 DRAFT→SUBMITTED→UNDER_REVIEW→APPROVED o REJECTED, terminales; 004 funcionario autorizado y pago validado antes de review; 005 fecha/actor/actuación, rechazo con motivo/notificación; 006 atomicidad y no doble resolución.
+## Predios y declaración de relación
 
-Pago/integración: REQ-PAY-001 obligación ficticia COP 50.000 al radicar; 002 webhook autenticado con event/tx/provider/ref/amount/currency/status/date; 003 validar firma/monto/COP/ref/estado, dinero exacto; 004 duplicado idempotente auditado, conflicto no sobrescribe; 005 segundo txid para misma obligación discrepancia, no recaudo doble; 006 separar pago/conciliación; 007 no refund automático. REQ-INT-001 adaptadores simulados predio/expediente/pago/tesorería; 002 expediente idempotente por radicado; 003 Outbox atómico, retry/reentrega idempotente.
+- **REQ-PROP-001:** buscar predios ficticios por documento vinculado, ficha catastral o matrícula.
+- **REQ-PROP-002:** tratar la ficha como texto de exactamente 25 dígitos, preservando ceros iniciales; esta longitud se reportó desde Simona y no proviene de fuente catastral oficial.
+- **REQ-PROP-003:** modelar la relación persona-predio muchos-a-muchos y no revelar información de titulares ajenos.
+- **REQ-PROP-004:** una coincidencia de búsqueda no demuestra autorización para intervenir.
+- **REQ-PROP-005:** permitir identificación manual mediante dirección y al menos un identificador; marcarla pendiente, no modificar el catálogo y permitir radicar conservando un snapshot.
+- **REQ-PROP-006:** al radicar, el solicitante declara propietario, copropietario, representante autorizado u otra relación y aporta soportes como evidencia para revisión humana. No hay verificación oficial de propiedad, identidad o representación.
+- **REQ-PROP-007:** antes de aprobar, el funcionario registra que revisó identificación, relación declarada y soportes. Si la relación es “otra”, registra detalle y evidencia revisada.
+- **REQ-PROP-008:** si la identificación manual está pendiente, el funcionario registra su verificación antes de aprobar; esta acción no actualiza el catálogo catastral simulado.
 
-No funcionales: REQ-SEC-001 Auth/RBAC/RLS/Storage privado, signed URLs, IDOR/BOLA, no exponer service_role; QUAL-001 unit/integration/Playwright; QUAL-002 demostrar pagos duplicados concurrentes con efecto PostgreSQL; QUAL-003 Gherkin no es test; UX-001 español/accesible/demo sin marcas; TECH-001 stack indicado aún por validar; CLOUD-001 no recursos/deploy sin aprobación; OPS-001 Mac 8 GiB informado, estado actual no medido; AI-001 sin LLM runtime/determinismo; AI-002 no enviar datos/secrets reales; UAT-001 demo/guía/credenciales seguras; UAT-002 reset y aislamiento; LEGAL-001 sin validez jurídica.
+## Solicitud, radicación y seguimiento
 
-P0: recorrido citizen, radicar/anexar/seguir, backoffice/revisión/aprobación/fecha, acceso, pago simulado/duplicado, pruebas, plan y docs. P1: rechazo, notificaciones, PDF, expediente, Outbox básico, dashboard. P2: banco, compensaciones, devoluciones, integración real, observabilidad/DR. Seguridad/idempotencia no se recortan.
+- **REQ-CASE-001:** ofrecer wizard de predio, intervención, anexos y confirmación; conservar borrador editable antes de radicar.
+- **REQ-CASE-002:** capturar tipo/uso de inmueble, tipo y descripción de modificación, áreas, impacto estructural, cambio de área construida y justificación.
+- **REQ-CASE-003:** permitir retirar anexos solo mientras la solicitud sea borrador.
+- **REQ-CASE-004:** aceptar 1–5 PDF/JPG/PNG, máximo 5 MB por archivo; validar contenido, tamaño, cantidad y autorización en servidor.
+- **REQ-CASE-005:** persistir resumen confirmado, declaración de veracidad y snapshot del predio/solicitante al radicar.
+- **REQ-CASE-006:** generar radicado local único e inmutable con año `America/Bogota`, resistente a concurrencia y sin `MAX(id)+1`. Formato propuesto de demo: `MOS-AAAA-######`.
+- **REQ-CASE-007:** no permitir editar o eliminar una solicitud radicada; APPROVED y REJECTED son estados terminales.
+- **REQ-CASE-008:** permitir seguimiento de estados administrativos, financieros y de sincronización como dimensiones separadas; proteger actuaciones/documentos por propietario y ámbito.
+- **REQ-CASE-009:** la indisponibilidad del expediente municipal no bloquea la radicación. Solicitud, radicado local, actuación inicial y evento Outbox se guardan atómicamente; el expediente externo se sincroniza de forma eventual e idempotente.
+
+## Backoffice, actuaciones y tiempo
+
+- **REQ-OFF-001:** bandeja paginada y filtros por radicado, estado, documento y predio dentro del ámbito autorizado.
+- **REQ-OFF-002:** consultar un detalle no inicia revisión.
+- **REQ-OFF-003:** permitir SUBMITTED → UNDER_REVIEW → APPROVED o REJECTED, sin saltos ni reversa de estados terminales.
+- **REQ-OFF-004:** iniciar revisión solo con obligación satisfecha por pago exacto y validado y sin discrepancia bloqueante.
+- **REQ-OFF-005:** registrar actor, fecha y actuación; rechazo requiere motivo.
+- **REQ-OFF-006:** aprobar requiere revisión documentada de identidad, relación declarada y soportes; para predio manual, verificación registrada.
+- **REQ-OFF-007:** registrar `created_at`, `updated_at`, `submitted_at`, `review_started_at`, `reviewed_at` y `resolved_at`. `review_started_at` se fija al iniciar; `reviewed_at` y `resolved_at` al aprobar o rechazar. Persistir UTC y presentar `America/Bogota`; cada actuación identifica al funcionario responsable.
+- **REQ-OFF-008:** actualizar transición, actuación y campos temporales en una operación atómica y evitar doble resolución concurrente.
+
+## Pago, conciliación e integraciones
+
+- **REQ-PAY-001:** generar obligación ficticia por exactamente COP 50.000 al radicar.
+- **REQ-PAY-002:** recibir webhooks autenticados con ID de evento/transacción, referencia, monto, moneda, estado y fecha.
+- **REQ-PAY-003:** validar firma, referencia, estado, COP e importe exacto antes de satisfacer obligación.
+- **REQ-PAY-004:** aplicar idempotencia bajo repetición/concurrencia; mismo evento o eventos distintos de la misma transacción externa no producen efecto financiero duplicado.
+- **REQ-PAY-005:** una transacción externa distinta para la obligación se conserva como evidencia/excepción y no aplica segundo recaudo ni genera devolución automática.
+- **REQ-PAY-006:** pagos parciales y superiores a COP 50.000 se registran como discrepancias, no satisfacen obligación y no se descartan si fueron autenticados.
+- **REQ-PAY-007:** separar satisfacción de obligación, recepción de transacción y conciliación con Tesorería. Compensación/devolución exige revisión y autorización financiera.
+- **REQ-INT-001:** aislar adaptadores de predio, expediente, pasarela y Tesorería detrás de contratos.
+- **REQ-INT-002:** el expediente externo acepta idempotencia por radicado; disponibilidad y sincronización no alteran el estado administrativo.
+- **REQ-INT-003:** usar Outbox transaccional con entrega al menos una vez y efectos idempotentes; no prometer exactly-once.
+- **REQ-INT-004:** confirmar autoridad definitiva del número de radicado y folio de expediente con Sysman y la alcaldía antes de producción.
+
+## Calidad, seguridad y operación
+
+- **REQ-SEC-001:** Auth, RBAC y RLS; bucket privado; URL firmada de duración limitada; controles contra IDOR/BOLA; claves de servicio solo en servidor.
+- **REQ-SEC-002:** impedir escritura directa que eluda transiciones, validación financiera o inmutabilidad de radicación.
+- **QUAL-001:** pruebas futuras unitarias, integración PostgreSQL y Playwright asociadas a IDs; Gherkin es documentación, no evidencia de ejecución.
+- **QUAL-002:** antes de UAT, demostrar concurrencia de webhooks duplicados y efectos persistidos en PostgreSQL.
+- **TECH-001:** React/Vite/TypeScript, Hono/Workers y Supabase se evalúan documentalmente en MISSION_01; compatibilidad en ejecución no verificada.
+- **CLOUD-001:** no crear cloud, contratar, editar proyectos o desplegar sin aprobación específica.
+- **OPS-001:** host Mac Apple Silicon 8 GiB es informado, no medido en MISSION_01; no iniciar servicios locales en esta misión.
+- **AI-001:** sin LLM en runtime; identidad, autorización, pago y estado son deterministas.
+- **UAT-001:** datos ficticios, demo sin valor jurídico y credenciales por canal separado.
+
+## Prioridad
+
+P0: identidad/acceso, búsqueda y declaración de relación, radicación y snapshot, documentos, revisión/resolución, exactitud e idempotencia financiera. P1: expediente simulado/Outbox, notificaciones y conciliación básica. P2: pagos/integraciones reales, compensaciones/devoluciones, conciliación bancaria, monitoreo y recuperación productiva.
